@@ -10,6 +10,6 @@
     <Project Path="Wrak.Nacha/Wrak.Nacha.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="Wrak.Nacha.Tests/Wrak.Nacha.Tests.csproj" />
+    <Project Path="Wrak.Nacha.UnitTests/Wrak.Nacha.UnitTests.csproj" />
   </Folder>
 </Solution>

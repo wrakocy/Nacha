@@ -36,4 +36,4 @@ jobs:
         run: dotnet build Wrak.Nacha.slnx -c Release --no-restore
 
       - name: Test
-        run: dotnet test Wrak.Nacha.Tests/Wrak.Nacha.Tests.csproj -c Release --no-build
+        run: dotnet test Wrak.Nacha.UnitTests/Wrak.Nacha.UnitTests.csproj -c Release --no-build

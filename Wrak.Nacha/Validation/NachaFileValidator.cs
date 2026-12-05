@@ -60,6 +60,7 @@ public sealed class NachaFileValidator
         }
 
         CheckCharacters(file.Control, errors);
+
         var control = file.Control;
 
         if (control.BatchCount != file.Batches.Count)

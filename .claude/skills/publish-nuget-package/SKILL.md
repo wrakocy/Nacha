@@ -20,7 +20,7 @@ This repo bumps `<Version>` in `Wrak.Nacha.csproj` for every public-facing chang
    ```
    dotnet format Wrak.Nacha.slnx --verify-no-changes
    dotnet build Wrak.Nacha.slnx
-   dotnet test Wrak.Nacha.Tests/Wrak.Nacha.Tests.csproj
+   dotnet test Wrak.Nacha.UnitTests/Wrak.Nacha.UnitTests.csproj
    ```
    If `dotnet format --verify-no-changes` fails, run `dotnet format Wrak.Nacha.slnx` to apply fixes, re-run build and test, and get those formatting changes committed before continuing.
    You can also sanity-check the package locally without publishing: `dotnet pack Wrak.Nacha.slnx -c Release -p:Version=X.Y.Z -o artifacts`.

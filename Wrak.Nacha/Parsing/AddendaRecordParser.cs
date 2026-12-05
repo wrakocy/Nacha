@@ -10,6 +10,7 @@ internal sealed class AddendaRecordParser : IRecordParser<AddendaRecord>
     {
         var r = new FieldReader(line, lineNumber);
         r.ExpectRecordType('7');
+
         var typeCode = r.Integer(AddendaLayout.AddendaTypeCode);
         switch (typeCode)
         {

@@ -6,7 +6,7 @@ A zero-dependency .NET library that parses NACHA (ACH) files into an immutable m
 
 ```
 dotnet build Wrak.Nacha.slnx
-dotnet test Wrak.Nacha.Tests/Wrak.Nacha.Tests.csproj
+dotnet test Wrak.Nacha.UnitTests/Wrak.Nacha.UnitTests.csproj
 dotnet format Wrak.Nacha.slnx --verify-no-changes
 ```
 
@@ -22,16 +22,16 @@ CI is GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)
 
 ## Guardrails
 
-- **Never** add a package dependency to `Wrak.Nacha`; it must stay zero-dependency (no `System.Memory`, so no `Span<T>`; use `Substring`). Test-only packages go in `Wrak.Nacha.Tests`.
+- **Never** add a package dependency to `Wrak.Nacha`; it must stay zero-dependency (no `System.Memory`, so no `Span<T>`; use `Substring`). Test-only packages go in `Wrak.Nacha.UnitTests`.
 - **Never** narrow the `TargetFramework` (`netstandard2.0`) or the test project's `TargetFrameworks`.
 - **Always** bump `<Version>` in [Wrak.Nacha.csproj](Wrak.Nacha/Wrak.Nacha.csproj) for any public API change.
 - Parsing is strict on **format only** (length, numeric/date syntax, record order). Business rules (check digits, hashes, totals, counts) belong in `NachaFileValidator`, never in a parser. Real files break these rules and must still parse.
-- Nothing in `Records/`, `Layouts/` or `Validation/` may reference `Parsing`. Parsing depends on the model, never the reverse (`Layering_Dependencies` tests this).
+- Nothing in `Records/`, `Layouts/` or `Validation/` may reference `Parsing`. Parsing depends on the model, never the reverse.
 - Test fixtures must stay fictional: no real company names, IDs or account numbers. Bank names and routing numbers are public.
 
 ## Tests
 
-xUnit, one class per member under test, named `<Type>_<Member>` in a matching file (`FieldReader_Date`, `EntryDetailRecordParser_Parse`). `[Theory]`/`[InlineData]` for input→output cases; a dedicated `[Fact]` with `Assert.Throws` for exceptions. Fixtures are `TestData/*.ach`, embedded resources, always LF (see `.gitattributes`); `TestFiles` loads them. To check a rule, parse a valid fixture after changing exactly one field and assert exactly one error code.
+xUnit, one class per member under test, named `<Type>_<Member>` in a matching file (`FieldReader_Date`, `EntryDetailRecordParser_Parse`). Test files mirror the library's folders and namespaces (`Parsing/` → `Wrak.Nacha.UnitTests.Parsing`); a test helper lives in the folder of the code it supports. No XML doc comments (`///`) in tests: they're for the public API only. Style (all code): put a blank line between logically different segments, e.g. before `var control = file.Control;` when it follows the asserts on `header`. `[Theory]`/`[InlineData]` for input→output cases; a dedicated `[Fact]` with `Assert.Throws` for exceptions. Fixtures are `TestData/*.ach`, embedded resources, always LF (see `.gitattributes`); `TestFiles` loads them. To check a rule, parse a valid fixture after changing exactly one field and assert exactly one error code.
 
 ## Publishing to NuGet
 

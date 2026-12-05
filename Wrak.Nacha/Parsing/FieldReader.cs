@@ -109,6 +109,7 @@ internal sealed class FieldReader
         }
 
         text = Digits(field);
+
         var hours = int.Parse(text.Substring(0, 2), CultureInfo.InvariantCulture);
         var minutes = int.Parse(text.Substring(2, 2), CultureInfo.InvariantCulture);
         if (hours > 23 || minutes > 59)

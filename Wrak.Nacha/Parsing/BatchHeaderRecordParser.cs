@@ -10,6 +10,7 @@ internal sealed class BatchHeaderRecordParser : IRecordParser<BatchHeaderRecord>
     {
         var r = new FieldReader(line, lineNumber);
         r.ExpectRecordType('5');
+
         var serviceClassCode = (ServiceClassCode)r.Integer(BatchHeaderLayout.ServiceClassCode);
         var companyName = r.Alpha(BatchHeaderLayout.CompanyName);
         var companyDiscretionaryData = r.Alpha(BatchHeaderLayout.CompanyDiscretionaryData);

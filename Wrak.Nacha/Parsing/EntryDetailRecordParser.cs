@@ -21,6 +21,7 @@ internal sealed class EntryDetailRecordParser : IRecordParser<EntryDetailRecord>
     {
         var r = new FieldReader(line, lineNumber);
         r.ExpectRecordType('6');
+
         var transactionCode = r.Integer(EntryDetailLayout.TransactionCode);
         var receivingDfi = r.Digits(EntryDetailLayout.ReceivingDfiIdentification);
         var checkDigit = r.Digits(EntryDetailLayout.CheckDigit)[0];
