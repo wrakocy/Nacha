@@ -3,7 +3,6 @@ using Wrak.Nacha.Records;
 
 namespace Wrak.Nacha.Parsing;
 
-/// <summary>Parses the Batch Header record (type 5).</summary>
 internal sealed class BatchHeaderRecordParser : IRecordParser<BatchHeaderRecord>
 {
     public BatchHeaderRecord Parse(string line, int lineNumber)

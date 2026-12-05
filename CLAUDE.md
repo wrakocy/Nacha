@@ -10,7 +10,7 @@ dotnet test Wrak.Nacha.UnitTests/Wrak.Nacha.UnitTests.csproj
 dotnet format Wrak.Nacha.slnx --verify-no-changes
 ```
 
-CI is GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)): restore, `dotnet format --verify-no-changes`, build, test. The library has `TreatWarningsAsErrors` and `GenerateDocumentationFile`, so every public member needs an XML doc comment.
+CI is GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)): restore, `dotnet format --verify-no-changes`, build, test. The library has `TreatWarningsAsErrors` and `GenerateDocumentationFile`, so every public member needs an XML doc comment. Only public API gets `///` comments: none on internal or private code, and none in tests.
 
 ## Architecture
 

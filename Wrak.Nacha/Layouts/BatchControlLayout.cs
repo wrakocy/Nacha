@@ -1,6 +1,5 @@
 namespace Wrak.Nacha.Layouts;
 
-/// <summary>Field positions of the Batch Control record (type 8).</summary>
 internal static class BatchControlLayout
 {
     public static readonly FieldDefinition RecordType = Layouts.RecordLayout.RecordType;
@@ -15,7 +14,6 @@ internal static class BatchControlLayout
     public static readonly FieldDefinition OriginatingDfiIdentification = new("Originating DFI Identification", 80, 8, FieldFormat.Numeric);
     public static readonly FieldDefinition BatchNumber = new("Batch Number", 88, 7, FieldFormat.Numeric);
 
-    /// <summary>Every field, in position order.</summary>
     public static IReadOnlyList<FieldDefinition> All { get; } = new[]
     {
         RecordType, ServiceClassCode, EntryAddendaCount, EntryHash, TotalDebitAmount, TotalCreditAmount,

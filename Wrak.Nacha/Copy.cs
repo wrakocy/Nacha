@@ -4,7 +4,6 @@ namespace Wrak.Nacha;
 
 internal static class Copy
 {
-    /// <summary>Copies a sequence into a read-only list; a null sequence is an empty list, a null element is an error.</summary>
     public static IReadOnlyList<T> ToReadOnlyList<T>(IEnumerable<T>? source, string paramName)
         where T : class
     {

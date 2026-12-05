@@ -1,6 +1,5 @@
 namespace Wrak.Nacha.Layouts;
 
-/// <summary>Field positions of the File Header record (type 1).</summary>
 internal static class FileHeaderLayout
 {
     public static readonly FieldDefinition RecordType = Layouts.RecordLayout.RecordType;
@@ -17,7 +16,6 @@ internal static class FileHeaderLayout
     public static readonly FieldDefinition ImmediateOriginName = new("Immediate Origin Name", 64, 23, FieldFormat.Alphanumeric);
     public static readonly FieldDefinition ReferenceCode = new("Reference Code", 87, 8, FieldFormat.Alphanumeric);
 
-    /// <summary>Every field, in position order.</summary>
     public static IReadOnlyList<FieldDefinition> All { get; } = new[]
     {
         RecordType, PriorityCode, ImmediateDestination, ImmediateOrigin, FileCreationDate, FileCreationTime,

@@ -1,9 +1,5 @@
 namespace Wrak.Nacha.Layouts;
 
-/// <summary>
-/// Field positions of the Entry Detail record (type 6). Positions 1-39 and 79-94 are common to every SEC code;
-/// positions 40-78 are generic except for CTX.
-/// </summary>
 internal static class EntryDetailLayout
 {
     public static readonly FieldDefinition RecordType = Layouts.RecordLayout.RecordType;
@@ -28,14 +24,12 @@ internal static class EntryDetailLayout
     public static readonly FieldDefinition AddendaRecordIndicator = new("Addenda Record Indicator", 79, 1, FieldFormat.Numeric);
     public static readonly FieldDefinition TraceNumber = new("Trace Number", 80, 15, FieldFormat.Numeric);
 
-    /// <summary>Every field of the generic variant, in position order.</summary>
     public static IReadOnlyList<FieldDefinition> Generic { get; } = new[]
     {
         RecordType, TransactionCode, ReceivingDfiIdentification, CheckDigit, DfiAccountNumber, Amount,
         IdentificationNumber, ReceiverName, DiscretionaryData, AddendaRecordIndicator, TraceNumber,
     };
 
-    /// <summary>Every field of the CTX variant, in position order.</summary>
     public static IReadOnlyList<FieldDefinition> Ctx { get; } = new[]
     {
         RecordType, TransactionCode, ReceivingDfiIdentification, CheckDigit, DfiAccountNumber, Amount,

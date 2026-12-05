@@ -3,7 +3,6 @@ using Wrak.Nacha.Records;
 
 namespace Wrak.Nacha.Parsing;
 
-/// <summary>Parses the File Header record (type 1).</summary>
 internal sealed class FileHeaderRecordParser : IRecordParser<FileHeaderRecord>
 {
     public FileHeaderRecord Parse(string line, int lineNumber)

@@ -3,7 +3,6 @@ using Wrak.Nacha.Records;
 
 namespace Wrak.Nacha.Parsing;
 
-/// <summary>Parses the Addenda record (type 7), dispatching on the Addenda Type Code: 05, 98 or 99.</summary>
 internal sealed class AddendaRecordParser : IRecordParser<AddendaRecord>
 {
     public AddendaRecord Parse(string line, int lineNumber)

@@ -3,7 +3,6 @@ using Wrak.Nacha.Records;
 
 namespace Wrak.Nacha.Parsing;
 
-/// <summary>Parses the File Control record (type 9).</summary>
 internal sealed class FileControlRecordParser : IRecordParser<FileControlRecord>
 {
     public FileControlRecord Parse(string line, int lineNumber)

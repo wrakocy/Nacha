@@ -1,6 +1,5 @@
 namespace Wrak.Nacha.Layouts;
 
-/// <summary>Field positions of the File Control record (type 9).</summary>
 internal static class FileControlLayout
 {
     public static readonly FieldDefinition RecordType = Layouts.RecordLayout.RecordType;
@@ -12,7 +11,6 @@ internal static class FileControlLayout
     public static readonly FieldDefinition TotalCreditAmount = new("Total Credit Entry Dollar Amount in File", 44, 12, FieldFormat.Amount);
     public static readonly FieldDefinition Reserved = new("Reserved", 56, 39, FieldFormat.Alphanumeric);
 
-    /// <summary>Every field, in position order.</summary>
     public static IReadOnlyList<FieldDefinition> All { get; } = new[]
     {
         RecordType, BatchCount, BlockCount, EntryAddendaCount, EntryHash, TotalDebitAmount, TotalCreditAmount,

@@ -3,15 +3,10 @@ using Wrak.Nacha.Records;
 
 namespace Wrak.Nacha.Parsing;
 
-/// <summary>
-/// Parses the Entry Detail record (type 6). The SEC code of the current batch selects the layout of positions
-/// 40-78: CTX reads them differently from every other code.
-/// </summary>
 internal sealed class EntryDetailRecordParser : IRecordParser<EntryDetailRecord>
 {
     private readonly bool _isCtx;
 
-    /// <param name="standardEntryClassCode">The SEC code of the batch the entry belongs to, or <see langword="null"/> for the generic layout.</param>
     public EntryDetailRecordParser(string? standardEntryClassCode = null)
     {
         _isCtx = standardEntryClassCode == StandardEntryClass.Ctx;

@@ -230,10 +230,6 @@ public sealed class NachaFileReader
             lineNumber);
     }
 
-    /// <summary>
-    /// Splits on CRLF, LF or CR, ignoring one trailing line break. Text with no line break at all whose length is
-    /// a multiple of 94 is read as a fixed-width stream.
-    /// </summary>
     private static List<string> SplitLines(string content)
     {
         var lines = new List<string>();

@@ -3,7 +3,6 @@ using Wrak.Nacha.Records;
 
 namespace Wrak.Nacha.Parsing;
 
-/// <summary>Parses the Batch Control record (type 8).</summary>
 internal sealed class BatchControlRecordParser : IRecordParser<BatchControlRecord>
 {
     public BatchControlRecord Parse(string line, int lineNumber)

@@ -3,10 +3,6 @@ using Wrak.Nacha.Layouts;
 
 namespace Wrak.Nacha.Parsing;
 
-/// <summary>
-/// Reads typed values out of one 94-character line by <see cref="FieldDefinition"/>. Every failure is a
-/// <see cref="NachaParseException"/> naming the line, the record type, the field and its 1-based position.
-/// </summary>
 internal sealed class FieldReader
 {
     private readonly string _line;
@@ -23,14 +19,10 @@ internal sealed class FieldReader
         }
     }
 
-    /// <summary>The 1-based line number used in error messages.</summary>
     public int LineNumber { get; }
 
-    /// <summary>The record type character of the line.</summary>
     public char RecordTypeChar => _line[RecordLayout.RecordType.Start - 1];
 
-    /// <summary>Throws unless the line's record type character is <paramref name="expected"/>.</summary>
-    /// <param name="expected">The record type character the caller parses.</param>
     public void ExpectRecordType(char expected)
     {
         if (RecordTypeChar != expected)
@@ -39,13 +31,10 @@ internal sealed class FieldReader
         }
     }
 
-    /// <summary>The field's text exactly as it appears in the line.</summary>
     public string Raw(FieldDefinition field) => _line.Substring(field.Start - 1, field.Length);
 
-    /// <summary>The field's text with leading and trailing spaces removed; empty when blank.</summary>
     public string Alpha(FieldDefinition field) => Raw(field).Trim();
 
-    /// <summary>The field's text, which must be all ASCII digits; leading zeros are kept.</summary>
     public string Digits(FieldDefinition field)
     {
         var text = Raw(field);
@@ -57,20 +46,15 @@ internal sealed class FieldReader
         return text;
     }
 
-    /// <summary>The field as a number.</summary>
     public long Numeric(FieldDefinition field) =>
         long.Parse(Digits(field), NumberStyles.None, CultureInfo.InvariantCulture);
 
-    /// <summary>The field as an <see cref="int"/>; for fields of at most 9 digits.</summary>
     public int Integer(FieldDefinition field) => checked((int)Numeric(field));
 
-    /// <summary>The field as cents converted to dollars.</summary>
     public decimal Amount(FieldDefinition field) => Numeric(field) / 100m;
 
-    /// <summary>The single character of a one-character field.</summary>
     public char Char(FieldDefinition field) => Raw(field)[0];
 
-    /// <summary>A one-character field holding <c>0</c> (false) or <c>1</c> (true).</summary>
     public bool Flag(FieldDefinition field)
     {
         var text = Raw(field);
@@ -85,21 +69,18 @@ internal sealed class FieldReader
         }
     }
 
-    /// <summary>A YYMMDD date; the year is 2000 + YY.</summary>
     public DateTime Date(FieldDefinition field)
     {
         var text = Digits(field);
         return ToDate(field, text);
     }
 
-    /// <summary>A YYMMDD date, or <see langword="null"/> when the field is blank.</summary>
     public DateTime? OptionalDate(FieldDefinition field)
     {
         var text = Raw(field);
         return IsBlank(text) ? (DateTime?)null : Date(field);
     }
 
-    /// <summary>An HHMM time, or <see langword="null"/> when the field is blank.</summary>
     public TimeSpan? OptionalTime(FieldDefinition field)
     {
         var text = Raw(field);
