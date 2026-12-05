@@ -5,8 +5,8 @@ namespace Wrak.Nacha.UnitTests.Parsing;
 
 public class EntryDetailRecordParser_Parse
 {
-    private static readonly string PpdLine = TestFiles.Line(TestFiles.PpdCreditsNoDebits, 2);
-    private static readonly string CcdLine = TestFiles.Line(TestFiles.CcdDebitsNoCredits1, 2);
+    private static readonly string PpdLine = TestFiles.Line(TestFiles.PpdCredits, 2);
+    private static readonly string CcdLine = TestFiles.Line(TestFiles.CcdDebitsLegacyHeader, 2);
     private static readonly string CtxLine = TestFiles.Line(TestFiles.CtxThreeAddenda, 2);
 
     [Fact]
@@ -15,16 +15,16 @@ public class EntryDetailRecordParser_Parse
         var record = new EntryDetailRecordParser(StandardEntryClass.Ppd).Parse(PpdLine, 3);
 
         Assert.Equal(22, record.TransactionCode);
-        Assert.Equal("12345678", record.ReceivingDfiIdentification);
-        Assert.Equal('9', record.CheckDigit);
-        Assert.Equal("123456789", record.RoutingNumber);
-        Assert.Equal("987654321", record.DfiAccountNumber);
-        Assert.Equal(1.35m, record.Amount);
-        Assert.Equal("TEST", record.IdentificationNumber);
-        Assert.Equal("JANE Q PUBLIC", record.ReceiverName);
+        Assert.Equal("32227162", record.ReceivingDfiIdentification);
+        Assert.Equal('7', record.CheckDigit);
+        Assert.Equal("322271627", record.RoutingNumber);
+        Assert.Equal("3310045512", record.DfiAccountNumber);
+        Assert.Equal(1250.00m, record.Amount);
+        Assert.Equal("STAFF-07", record.IdentificationNumber);
+        Assert.Equal("MARISOL T DUARTE", record.ReceiverName);
         Assert.Equal(string.Empty, record.DiscretionaryData);
         Assert.False(record.AddendaRecordIndicator);
-        Assert.Equal("555123450003636", record.TraceNumber);
+        Assert.Equal("061000050000001", record.TraceNumber);
         Assert.Null(record.NumberOfAddendaRecords);
         Assert.Equal(PpdLine, record.RawLine);
         Assert.Equal(3, record.LineNumber);
@@ -36,11 +36,11 @@ public class EntryDetailRecordParser_Parse
         var record = new EntryDetailRecordParser(StandardEntryClass.Ccd).Parse(CcdLine, 3);
 
         Assert.Equal(27, record.TransactionCode);
-        Assert.Equal("01140007", record.ReceivingDfiIdentification);
-        Assert.Equal(614.40m, record.Amount);
-        Assert.Equal("INV1001", record.IdentificationNumber);
-        Assert.Equal("Acme Widgets LLC", record.ReceiverName);
-        Assert.Equal("000000000003627", record.TraceNumber);
+        Assert.Equal("02100008", record.ReceivingDfiIdentification);
+        Assert.Equal(8412.50m, record.Amount);
+        Assert.Equal("PO-55120", record.IdentificationNumber);
+        Assert.Equal("NORTHGATE FREIGHT INC", record.ReceiverName);
+        Assert.Equal("000000000000001", record.TraceNumber);
         Assert.Null(record.NumberOfAddendaRecords);
     }
 
@@ -53,7 +53,7 @@ public class EntryDetailRecordParser_Parse
         var line = TestFiles.Put(PpdLine, 77, field);
         var record = new EntryDetailRecordParser(sec).Parse(line, 1);
         Assert.Equal(expected, record.DiscretionaryData);
-        Assert.Equal("JANE Q PUBLIC", record.ReceiverName);
+        Assert.Equal("MARISOL T DUARTE", record.ReceiverName);
     }
 
     [Fact]
@@ -62,12 +62,12 @@ public class EntryDetailRecordParser_Parse
         var record = new EntryDetailRecordParser(StandardEntryClass.Ctx).Parse(CtxLine, 3);
 
         Assert.Equal(22, record.TransactionCode);
-        Assert.Equal("TRADE0001", record.IdentificationNumber);
+        Assert.Equal("TRD-2207", record.IdentificationNumber);
         Assert.Equal(3, record.NumberOfAddendaRecords);
-        Assert.Equal("WIDGET WORKS LLC", record.ReceiverName);
+        Assert.Equal("COASTAL MARINE", record.ReceiverName);
         Assert.True(record.AddendaRecordIndicator);
-        Assert.Equal(980.00m, record.Amount);
-        Assert.Equal("011000010000001", record.TraceNumber);
+        Assert.Equal(725.00m, record.Amount);
+        Assert.Equal("044000030000001", record.TraceNumber);
     }
 
     [Fact]
@@ -76,11 +76,11 @@ public class EntryDetailRecordParser_Parse
         // Positions 55-76 are then one 22-character name that starts with the addenda count.
         var record = new EntryDetailRecordParser(StandardEntryClass.Ppd).Parse(CtxLine, 3);
         Assert.Null(record.NumberOfAddendaRecords);
-        Assert.StartsWith("0003WIDGET WORKS LLC", record.ReceiverName);
+        Assert.StartsWith("0003COASTAL MARINE", record.ReceiverName);
     }
 
     [Theory]
-    [InlineData("0000000282", "2.82")]
+    [InlineData("0000004217", "42.17")]
     [InlineData("0000000000", "0")]
     [InlineData("0000000001", "0.01")]
     [InlineData("9999999999", "99999999.99")]
@@ -108,9 +108,9 @@ public class EntryDetailRecordParser_Parse
     [Fact]
     public void PreservesLowercaseNames()
     {
-        var line = TestFiles.Line(TestFiles.CcdDebitsNoCredits2, 2);
+        var line = TestFiles.Line(TestFiles.CcdDebits, 2);
         var record = new EntryDetailRecordParser(StandardEntryClass.Ccd).Parse(line, 1);
-        Assert.Equal("say cheese", record.ReceiverName);
+        Assert.Equal("river city plumbing", record.ReceiverName);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class EntryDetailRecordParser_Parse
     [InlineData(12, "X", "Check Digit")]
     [InlineData(30, "00000x0135", "Amount")]
     [InlineData(79, "2", "Addenda Record Indicator")]
-    [InlineData(80, "55512345000363A", "Trace Number")]
+    [InlineData(80, "06100005000001A", "Trace Number")]
     public void ThrowsOnMalformedFields(int position, string text, string fieldName)
     {
         var ex = Assert.Throws<NachaParseException>(() => new EntryDetailRecordParser().Parse(TestFiles.Put(PpdLine, position, text), 9));

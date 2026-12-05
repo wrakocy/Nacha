@@ -4,11 +4,12 @@ namespace Wrak.Nacha.UnitTests;
 
 internal static class TestFiles
 {
-    public const string PpdNoCreditsOrDebits = "ppd-no-credits-or-debits.ach";
-    public const string PpdCreditsNoDebits = "ppd-credits-no-debits.ach";
-    public const string CcdDebitsNoCredits1 = "ccd-debits-no-credits-1.ach";
-    public const string CcdDebitsNoCredits2 = "ccd-debits-no-credits-2.ach";
-    public const string Truncated = "truncated-file.ach";
+    public const string PpdPrenotes = "ppd-prenotes.ach";
+    public const string PpdCredits = "ppd-credits.ach";
+    public const string PpdCreditsBadRouting = "ppd-credits-bad-routing.ach";
+    public const string CcdDebitsLegacyHeader = "ccd-debits-legacy-header.ach";
+    public const string CcdDebits = "ccd-debits.ach";
+    public const string Truncated = "truncated.ach";
     public const string MultiBatch = "multi-batch.ach";
     public const string CtxThreeAddenda = "ctx-three-addenda.ach";
     public const string Return = "return.ach";
@@ -16,7 +17,7 @@ internal static class TestFiles
 
     public static readonly string[] BalancedFixtures =
     {
-        PpdNoCreditsOrDebits, PpdCreditsNoDebits, CcdDebitsNoCredits1, CcdDebitsNoCredits2,
+        PpdPrenotes, PpdCredits, CcdDebitsLegacyHeader, CcdDebits,
     };
 
     public static string Read(string name)

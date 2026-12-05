@@ -5,9 +5,9 @@ namespace Wrak.Nacha.UnitTests.Validation;
 public class RoutingNumber_ComputeCheckDigit
 {
     [Theory]
-    [InlineData("06550334", 8)]
-    [InlineData("12400154", 5)]
-    [InlineData("26557758", 5)]
+    [InlineData("07100001", 3)]
+    [InlineData("32227162", 7)]
+    [InlineData("05300019", 6)]
     [InlineData("02100002", 1)]
     [InlineData("01100001", 5)]
     [InlineData("02600959", 3)]

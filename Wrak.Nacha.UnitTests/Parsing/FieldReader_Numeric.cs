@@ -5,7 +5,7 @@ namespace Wrak.Nacha.UnitTests.Parsing;
 public class FieldReader_Numeric
 {
     [Theory]
-    [InlineData("0137163116", 137163116L)]
+    [InlineData("0073527231", 73527231L)]
     [InlineData("0000000000", 0L)]
     [InlineData("9999999999", 9999999999L)]
     public void ParsesDigits(string text, long expected)

@@ -6,24 +6,24 @@ namespace Wrak.Nacha.UnitTests.Parsing;
 public class BatchControlRecordParser_Parse
 {
     private static readonly BatchControlRecordParser Parser = new();
-    private static readonly string CreditsLine = TestFiles.Line(TestFiles.PpdCreditsNoDebits, 4);
-    private static readonly string DebitsLine = TestFiles.Line(TestFiles.CcdDebitsNoCredits1, 6);
-    private static readonly string PpdLine = TestFiles.Line(TestFiles.PpdNoCreditsOrDebits, 10);
+    private static readonly string CreditsLine = TestFiles.Line(TestFiles.PpdCredits, 5);
+    private static readonly string DebitsLine = TestFiles.Line(TestFiles.CcdDebitsLegacyHeader, 6);
+    private static readonly string PpdLine = TestFiles.Line(TestFiles.PpdPrenotes, 10);
 
     [Fact]
     public void ParsesEveryField()
     {
         var record = Parser.Parse(CreditsLine, 5);
 
-        Assert.Equal(ServiceClassCode.MixedDebitsAndCredits, record.ServiceClassCode);
-        Assert.Equal(2, record.EntryAddendaCount);
-        Assert.Equal(111111110L, record.EntryHash);
+        Assert.Equal(ServiceClassCode.CreditsOnly, record.ServiceClassCode);
+        Assert.Equal(3, record.EntryAddendaCount);
+        Assert.Equal(43427171L, record.EntryHash);
         Assert.Equal(0m, record.TotalDebitAmount);
-        Assert.Equal(2.82m, record.TotalCreditAmount);
-        Assert.Equal("9000000001", record.CompanyIdentification);
+        Assert.Equal(2637.77m, record.TotalCreditAmount);
+        Assert.Equal("1840276395", record.CompanyIdentification);
         Assert.Equal(string.Empty, record.MessageAuthenticationCode);
-        Assert.Equal("55512345", record.OriginatingDfiIdentification);
-        Assert.Equal(90, record.BatchNumber);
+        Assert.Equal("06100005", record.OriginatingDfiIdentification);
+        Assert.Equal(1, record.BatchNumber);
         Assert.Equal(CreditsLine, record.RawLine);
         Assert.Equal(5, record.LineNumber);
     }
@@ -32,15 +32,15 @@ public class BatchControlRecordParser_Parse
     public void ParsesDebitTotals()
     {
         var record = Parser.Parse(DebitsLine, 7);
-        Assert.Equal(32143.92m, record.TotalDebitAmount);
+        Assert.Equal(31094.59m, record.TotalDebitAmount);
         Assert.Equal(0m, record.TotalCreditAmount);
-        Assert.Equal(47660213L, record.EntryHash);
+        Assert.Equal(14800056L, record.EntryHash);
     }
 
     [Fact]
     public void KeepsAHashWithLeadingZerosAsANumber()
     {
-        Assert.Equal(137163116L, Parser.Parse(PpdLine, 1).EntryHash);
+        Assert.Equal(73527231L, Parser.Parse(PpdLine, 1).EntryHash);
     }
 
     [Fact]
@@ -52,11 +52,11 @@ public class BatchControlRecordParser_Parse
 
     [Theory]
     [InlineData(2, "2X0", "Service Class Code")]
-    [InlineData(5, "00002X", "Entry/Addenda Count")]
-    [InlineData(11, "01111111X0", "Entry Hash")]
-    [InlineData(21, "00000000028X", "Total Debit Entry Dollar Amount")]
-    [InlineData(33, "00000000028X", "Total Credit Entry Dollar Amount")]
-    [InlineData(80, "5551234X", "Originating DFI Identification")]
+    [InlineData(5, "00003X", "Entry/Addenda Count")]
+    [InlineData(11, "0434271X1", "Entry Hash")]
+    [InlineData(21, "00000000263X", "Total Debit Entry Dollar Amount")]
+    [InlineData(33, "00000000263X", "Total Credit Entry Dollar Amount")]
+    [InlineData(80, "0610000X", "Originating DFI Identification")]
     [InlineData(88, "00000X0", "Batch Number")]
     public void ThrowsOnMalformedFields(int position, string text, string fieldName)
     {

@@ -5,7 +5,7 @@ namespace Wrak.Nacha.UnitTests.Parsing;
 public class FieldReader_Alpha
 {
     [Theory]
-    [InlineData(" 065503681", "065503681")]
+    [InlineData(" 071000013", "071000013")]
     [InlineData("ABC       ", "ABC")]
     [InlineData("  A B C   ", "A B C")]
     [InlineData("          ", "")]

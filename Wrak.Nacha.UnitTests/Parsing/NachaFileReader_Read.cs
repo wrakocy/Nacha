@@ -74,7 +74,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ParsesAMixOfLineEndings()
     {
-        var lines = TestFiles.RecordLines(TestFiles.CcdDebitsNoCredits2);
+        var lines = TestFiles.RecordLines(TestFiles.CcdDebits);
         var breaks = new[] { "\r\n", "\n", "\r", "\n", "\r\n", "\r" };
         var content = string.Concat(lines.Take(6).Select((line, i) => line + breaks[i])) + lines[6];
 
@@ -84,7 +84,7 @@ public class NachaFileReader_Read
     [Fact]
     public void IgnoresASingleTrailingEmptyLine()
     {
-        var content = TestFiles.Read(TestFiles.CcdDebitsNoCredits2);
+        var content = TestFiles.Read(TestFiles.CcdDebits);
         Assert.EndsWith("\n", content);
         Assert.Equal(3, Read(content).Batches[0].Entries.Count);
     }
@@ -94,7 +94,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnABlankLineInTheMiddle()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines.Insert(3, string.Empty);
 
         var ex = Fails(TestFiles.Join(lines));
@@ -106,7 +106,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnTwoTrailingBlankLines()
     {
-        var ex = Fails(TestFiles.Read(TestFiles.CcdDebitsNoCredits2) + "\n");
+        var ex = Fails(TestFiles.Read(TestFiles.CcdDebits) + "\n");
         Assert.Contains("blank", ex.Message);
     }
 
@@ -139,7 +139,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnAnEntryBeforeTheBatchHeader()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         (lines[1], lines[2]) = (lines[2], lines[1]); // the entry now comes before its batch header
 
         var ex = Fails(TestFiles.Join(lines));
@@ -152,7 +152,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnANonFillerLineAfterTheFileControl()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines[8] = lines[2]; // an entry where a filler line should be
 
         var ex = Fails(TestFiles.Join(lines));
@@ -164,7 +164,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnAnotherFileControlAfterTheFileControl()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines[8] = lines[6];
 
         Assert.Equal(9, Fails(TestFiles.Join(lines)).LineNumber);
@@ -173,7 +173,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsWhenTheFileControlIsMissing()
     {
-        var lines = TestFiles.RecordLines(TestFiles.CcdDebitsNoCredits2).Take(5).ToList();
+        var lines = TestFiles.RecordLines(TestFiles.CcdDebits).Take(5).ToList();
 
         var ex = Fails(TestFiles.Join(lines));
 
@@ -185,7 +185,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsWhenTheBatchControlIsMissing()
     {
-        var lines = TestFiles.RecordLines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.RecordLines(TestFiles.CcdDebits).ToList();
         lines.RemoveAt(5); // the batch control
 
         var ex = Fails(TestFiles.Join(lines));
@@ -197,7 +197,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsWhenThereIsNoBatch()
     {
-        var lines = new[] { TestFiles.Line(TestFiles.CcdDebitsNoCredits2, 0), TestFiles.Line(TestFiles.CcdDebitsNoCredits2, 6) };
+        var lines = new[] { TestFiles.Line(TestFiles.CcdDebits, 0), TestFiles.Line(TestFiles.CcdDebits, 6) };
 
         var ex = Fails(TestFiles.Join(lines));
 
@@ -208,7 +208,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnASecondFileHeader()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines.Insert(1, lines[0]);
 
         var ex = Fails(TestFiles.Join(lines));
@@ -220,7 +220,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsWhenTheFileDoesNotStartWithAFileHeader()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).Skip(1);
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).Skip(1);
 
         var ex = Fails(TestFiles.Join(lines));
 
@@ -231,7 +231,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnABatchHeaderInsideABatch()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines.Insert(3, lines[1]);
 
         var ex = Fails(TestFiles.Join(lines));
@@ -243,7 +243,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnAFileControlInsideABatch()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines.Insert(3, lines[6]);
 
         var ex = Fails(TestFiles.Join(lines));
@@ -255,7 +255,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnAFillerLineBeforeTheFileControl()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines.Insert(6, Filler);
 
         var ex = Fails(TestFiles.Join(lines));
@@ -267,7 +267,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnAnUnrecognizedRecordType()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines[2] = TestFiles.Put(lines[2], 1, "3");
 
         var ex = Fails(TestFiles.Join(lines));
@@ -279,7 +279,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnIatBatches()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines[1] = TestFiles.Put(lines[1], 51, "IAT");
 
         var ex = Fails(TestFiles.Join(lines));
@@ -291,7 +291,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnAdvBatches()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines[1] = TestFiles.Put(lines[1], 2, "280");
 
         var ex = Fails(TestFiles.Join(lines));
@@ -319,7 +319,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnA95CharacterLine()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines[2] += " ";
 
         var ex = Fails(TestFiles.Join(lines));
@@ -331,7 +331,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnAShortLineByDefault()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines[0] = lines[0].TrimEnd();
 
         var ex = Fails(TestFiles.Join(lines));
@@ -343,23 +343,23 @@ public class NachaFileReader_Read
     [Fact]
     public void AllowShortRecordsPadsAShortLine()
     {
-        var lines = TestFiles.Lines(TestFiles.PpdCreditsNoDebits).ToList();
+        var lines = TestFiles.Lines(TestFiles.PpdCredits).ToList();
         lines[0] = lines[0].TrimEnd();
-        lines[4] = lines[4].TrimEnd();
+        lines[6] = lines[6].TrimEnd();
         Assert.True(lines[0].Length < 94);
 
         var file = Read(TestFiles.Join(lines), new NachaReaderOptions { AllowShortRecords = true });
 
         Assert.Equal(94, file.Header.RawLine!.Length);
-        Assert.Equal("EXAMPLE HR CO", file.Header.ImmediateOriginName);
-        Assert.Equal(94, file.Batches[0].Control.RawLine!.Length);
-        Assert.Equal(111111110, file.Control.EntryHash);
+        Assert.Equal("PINEWOOD DENTAL", file.Header.ImmediateOriginName);
+        Assert.Equal(94, file.Control.RawLine!.Length);
+        Assert.Equal(43427171, file.Control.EntryHash);
     }
 
     [Fact]
     public void AllowShortRecordsDoesNotAllowALongLine()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines[2] += " ";
 
         var ex = Fails(TestFiles.Join(lines), new NachaReaderOptions { AllowShortRecords = true });
@@ -370,7 +370,7 @@ public class NachaFileReader_Read
     [Fact]
     public void AllowShortRecordsStillRejectsABlankLine()
     {
-        var lines = TestFiles.Lines(TestFiles.CcdDebitsNoCredits2).ToList();
+        var lines = TestFiles.Lines(TestFiles.CcdDebits).ToList();
         lines.Insert(3, string.Empty);
 
         Assert.Contains("blank", Fails(TestFiles.Join(lines), new NachaReaderOptions { AllowShortRecords = true }).Message);
@@ -379,7 +379,7 @@ public class NachaFileReader_Read
     [Fact]
     public void ThrowsOnAFixedWidthStreamThatIsNotAMultipleOf94()
     {
-        var content = string.Concat(TestFiles.Lines(TestFiles.PpdCreditsNoDebits)) + "9";
+        var content = string.Concat(TestFiles.Lines(TestFiles.PpdCredits)) + "9";
 
         var ex = Fails(content);
 
@@ -410,7 +410,7 @@ public class NachaFileReader_Read
 
         var addenda = Assert.Single(second.Entries[0].Addenda);
         var payment = Assert.IsType<PaymentAddendaRecord>(addenda);
-        Assert.Equal("INVOICE 3001 PAID IN FULL", payment.PaymentRelatedInformation);
+        Assert.Equal("RQ-3301 SETTLED IN FULL", payment.PaymentRelatedInformation);
         Assert.Empty(second.Entries[1].Addenda);
         Assert.True(second.Entries[0].Detail.AddendaRecordIndicator);
 
@@ -430,7 +430,7 @@ public class NachaFileReader_Read
 
         var entry = Assert.Single(batch.Entries);
         Assert.Equal(3, entry.Detail.NumberOfAddendaRecords);
-        Assert.Equal("WIDGET WORKS LLC", entry.Detail.ReceiverName);
+        Assert.Equal("COASTAL MARINE", entry.Detail.ReceiverName);
         Assert.Equal(3, entry.Addenda.Count);
         Assert.All(entry.Addenda, a => Assert.IsType<PaymentAddendaRecord>(a));
         Assert.Equal(new[] { 1, 2, 3 }, entry.Addenda.Cast<PaymentAddendaRecord>().Select(a => a.AddendaSequenceNumber));
@@ -446,11 +446,11 @@ public class NachaFileReader_Read
         var entry = Assert.Single(Assert.Single(file.Batches).Entries);
         Assert.Equal(21, entry.Detail.TransactionCode);
         Assert.True(entry.Detail.IsCredit);
-        Assert.Equal(45m, entry.Detail.Amount);
+        Assert.Equal(315.75m, entry.Detail.Amount);
 
         var returned = Assert.IsType<ReturnAddendaRecord>(Assert.Single(entry.Addenda));
-        Assert.Equal("R01", returned.ReturnReasonCode);
-        Assert.Equal("011000010000009", returned.OriginalEntryTraceNumber);
+        Assert.Equal("R03", returned.ReturnReasonCode);
+        Assert.Equal("071000010000204", returned.OriginalEntryTraceNumber);
         Assert.Equal(entry.Detail.TraceNumber, returned.TraceNumber);
     }
 
@@ -465,7 +465,7 @@ public class NachaFileReader_Read
         var entry = Assert.Single(batch.Entries);
         var noc = Assert.IsType<NotificationOfChangeAddendaRecord>(Assert.Single(entry.Addenda));
         Assert.Equal("C01", noc.ChangeCode);
-        Assert.Equal("1000000099", noc.CorrectedData);
+        Assert.Equal("8400000099", noc.CorrectedData);
         Assert.Equal(0m, entry.Detail.Amount);
     }
 
@@ -476,16 +476,16 @@ public class NachaFileReader_Read
         var reader = new NachaFileReader(options);
         options.AllowShortRecords = false;
 
-        var lines = TestFiles.Lines(TestFiles.PpdCreditsNoDebits).ToList();
+        var lines = TestFiles.Lines(TestFiles.PpdCredits).ToList();
         lines[0] = lines[0].TrimEnd();
 
-        Assert.Equal(111111110, reader.Read(TestFiles.Join(lines)).Control.EntryHash);
+        Assert.Equal(43427171, reader.Read(TestFiles.Join(lines)).Control.EntryHash);
     }
 
     [Fact]
     public void ReadsFromATextReader()
     {
-        using var reader = new StringReader(TestFiles.Read(TestFiles.PpdCreditsNoDebits));
+        using var reader = new StringReader(TestFiles.Read(TestFiles.PpdCredits));
         Assert.Equal(1, new NachaFileReader().Read(reader).Control.BatchCount);
     }
 

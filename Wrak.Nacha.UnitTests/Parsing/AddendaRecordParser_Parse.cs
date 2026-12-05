@@ -16,7 +16,7 @@ public class AddendaRecordParser_Parse
         var record = Assert.IsType<PaymentAddendaRecord>(Parser.Parse(PaymentLine, 8));
 
         Assert.Equal(5, record.AddendaTypeCode);
-        Assert.Equal("INVOICE 3001 PAID IN FULL", record.PaymentRelatedInformation);
+        Assert.Equal("RQ-3301 SETTLED IN FULL", record.PaymentRelatedInformation);
         Assert.Equal(1, record.AddendaSequenceNumber);
         Assert.Equal(3, record.EntryDetailSequenceNumber);
         Assert.Equal(RecordType.Addenda, record.RecordType);
@@ -31,10 +31,10 @@ public class AddendaRecordParser_Parse
 
         Assert.Equal(98, record.AddendaTypeCode);
         Assert.Equal("C01", record.ChangeCode);
-        Assert.Equal("011000010000010", record.OriginalEntryTraceNumber);
-        Assert.Equal("02600959", record.OriginalReceivingDfiIdentification);
-        Assert.Equal("1000000099", record.CorrectedData);
-        Assert.Equal("026009590000001", record.TraceNumber);
+        Assert.Equal("322271620000118", record.OriginalEntryTraceNumber);
+        Assert.Equal("32227162", record.OriginalReceivingDfiIdentification);
+        Assert.Equal("8400000099", record.CorrectedData);
+        Assert.Equal("011000130000001", record.TraceNumber);
     }
 
     [Fact]
@@ -43,12 +43,12 @@ public class AddendaRecordParser_Parse
         var record = Assert.IsType<ReturnAddendaRecord>(Parser.Parse(ReturnLine, 4));
 
         Assert.Equal(99, record.AddendaTypeCode);
-        Assert.Equal("R01", record.ReturnReasonCode);
-        Assert.Equal("011000010000009", record.OriginalEntryTraceNumber);
+        Assert.Equal("R03", record.ReturnReasonCode);
+        Assert.Equal("071000010000204", record.OriginalEntryTraceNumber);
         Assert.Null(record.DateOfDeath);
-        Assert.Equal("02100002", record.OriginalReceivingDfiIdentification);
-        Assert.Equal("INSUFFICIENT FUNDS", record.AddendaInformation);
-        Assert.Equal("021000020000001", record.TraceNumber);
+        Assert.Equal("07200032", record.OriginalReceivingDfiIdentification);
+        Assert.Equal("NO ACCOUNT/UNABLE TO LOCATE ACCOUNT", record.AddendaInformation);
+        Assert.Equal("072000320000001", record.TraceNumber);
     }
 
     [Fact]

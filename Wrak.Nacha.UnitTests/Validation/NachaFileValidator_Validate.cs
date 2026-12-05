@@ -40,8 +40,10 @@ public class NachaFileValidator_Validate
     // --- the fixtures
 
     [Theory]
-    [InlineData(TestFiles.PpdNoCreditsOrDebits)]
-    [InlineData(TestFiles.CcdDebitsNoCredits2)]
+    [InlineData(TestFiles.PpdPrenotes)]
+    [InlineData(TestFiles.PpdCredits)]
+    [InlineData(TestFiles.CcdDebitsLegacyHeader)]
+    [InlineData(TestFiles.CcdDebits)]
     [InlineData(TestFiles.MultiBatch)]
     [InlineData(TestFiles.CtxThreeAddenda)]
     [InlineData(TestFiles.Return)]
@@ -53,27 +55,16 @@ public class NachaFileValidator_Validate
     }
 
     [Fact]
-    public void FlagsTheOneBadCheckDigitInTheFirstCcdFixtureAndNothingElse()
+    public void FlagsOnlyTheRoutingNumbersThatFailTheirCheckDigit()
     {
-        // The original TDispatch data has 22100202 with check digit 4; the 3-7-1 digit is 3. The hash and totals balance.
-        var errors = Validate(NachaFile.Parse(TestFiles.Read(TestFiles.CcdDebitsNoCredits1)));
-
-        var error = Assert.Single(errors);
-        Assert.Equal(InvalidRoutingNumber, error.Code);
-        Assert.Equal(6, error.LineNumber);
-        Assert.Contains("221002024", error.Message);
-        Assert.Equal(3, RoutingNumber.ComputeCheckDigit("22100202"));
-    }
-
-    [Fact]
-    public void FlagsTheTestRoutingNumbersOfTheCreditsFixtureAndNothingElse()
-    {
-        // The hash and totals balance; only the made-up routing numbers 12345678x / 98765432x fail their check digit.
-        var errors = Validate(NachaFile.Parse(TestFiles.Read(TestFiles.PpdCreditsNoDebits)));
+        var errors = Validate(NachaFile.Parse(TestFiles.Read(TestFiles.PpdCreditsBadRouting)));
 
         Assert.Equal(new[] { InvalidRoutingNumber, InvalidRoutingNumber }, errors.Select(e => e.Code));
         Assert.Equal(new int?[] { 3, 4 }, errors.Select(e => e.LineNumber));
-        Assert.Contains("123456789", errors[0].Message);
+        Assert.Contains("112233445", errors[0].Message);
+        Assert.Contains("556677889", errors[1].Message);
+        Assert.Equal(8, RoutingNumber.ComputeCheckDigit("11223344"));
+        Assert.Equal(0, RoutingNumber.ComputeCheckDigit("55667788"));
     }
 
     [Fact]
@@ -148,7 +139,7 @@ public class NachaFileValidator_Validate
 
     [Fact]
     public void TraceNumbersMustAscendWithinABatch() =>
-        AssertExactly(Mutated(TestFiles.MultiBatch, l => l[Entry2] = TestFiles.Put(l[Entry2], 80, "011000010000000")), TraceNumberNotAscending);
+        AssertExactly(Mutated(TestFiles.MultiBatch, l => l[Entry2] = TestFiles.Put(l[Entry2], 80, "053000190000000")), TraceNumberNotAscending);
 
     [Fact]
     public void TraceNumbersMayRestartInANewBatch()
@@ -156,9 +147,9 @@ public class NachaFileValidator_Validate
         // Batch 2 starting below batch 1's last trace number is fine: the rule is per batch.
         var file = Mutated(TestFiles.MultiBatch, l =>
         {
-            l[Entry3] = TestFiles.Put(l[Entry3], 80, "011000010000001");
+            l[Entry3] = TestFiles.Put(l[Entry3], 80, "053000190000001");
             l[Addenda3] = TestFiles.Put(l[Addenda3], 88, "0000001");
-            l[Entry4] = TestFiles.Put(l[Entry4], 80, "011000010000002");
+            l[Entry4] = TestFiles.Put(l[Entry4], 80, "053000190000002");
         });
 
         Assert.Empty(Validate(file));
@@ -211,11 +202,11 @@ public class NachaFileValidator_Validate
 
     [Fact]
     public void ReturnAddendaTraceMustMatchTheEntry() =>
-        AssertExactly(Mutated(TestFiles.Return, l => l[3] = TestFiles.Put(l[3], 80, "021000020000002")), AddendaEntrySequenceMismatch);
+        AssertExactly(Mutated(TestFiles.Return, l => l[3] = TestFiles.Put(l[3], 80, "072000320000002")), AddendaEntrySequenceMismatch);
 
     [Fact]
     public void NocAddendaTraceMustMatchTheEntry() =>
-        AssertExactly(Mutated(TestFiles.Noc, l => l[3] = TestFiles.Put(l[3], 80, "026009590000002")), AddendaEntrySequenceMismatch);
+        AssertExactly(Mutated(TestFiles.Noc, l => l[3] = TestFiles.Put(l[3], 80, "011000130000002")), AddendaEntrySequenceMismatch);
 
     [Fact]
     public void ACcdEntryMayHaveOnlyOneAddenda()
@@ -342,9 +333,9 @@ public class NachaFileValidator_Validate
         decimal controlCredits = 10.00m,
         string name = "ALICE EXAMPLE")
     {
-        var header = new FileHeaderRecord(1, "021000021", "011000015", new DateTime(2026, 12, 1), new TimeSpan(8, 30, 0), 'A', 94, 10, '1', "EXAMPLE BANK", "ACME COMPANY", string.Empty);
-        var detail = new EntryDetailRecord(22, receivingDfi, checkDigit, "1000000011", amount, "EMP0001", name, string.Empty, false, "011000010000001");
-        var batchHeader = new BatchHeaderRecord(ServiceClassCode.CreditsOnly, "ACME PAYROLL", string.Empty, "1555000001", "PPD", "PAYROLL", string.Empty, new DateTime(2026, 12, 3), string.Empty, '1', "01100001", 1);
+        var header = new FileHeaderRecord(1, "021000021", "011000015", new DateTime(2026, 12, 1), new TimeSpan(8, 30, 0), 'A', 94, 10, '1', "TEST DEST BANK", "TEST ORIGIN CO", string.Empty);
+        var detail = new EntryDetailRecord(22, receivingDfi, checkDigit, "1000000011", amount, "EMP0001", name, string.Empty, false, "053000190000001");
+        var batchHeader = new BatchHeaderRecord(ServiceClassCode.CreditsOnly, "TEST PAYROLL CO", string.Empty, "1555000001", "PPD", "PAYROLL", string.Empty, new DateTime(2026, 12, 3), string.Empty, '1', "01100001", 1);
         var batchControl = new BatchControlRecord(ServiceClassCode.CreditsOnly, 1, long.Parse(receivingDfi.Length == 8 && receivingDfi.All(char.IsDigit) ? receivingDfi : "0"), 0m, controlCredits, "1555000001", string.Empty, "01100001", 1);
         var batch = new Batch(batchHeader, new[] { new Entry(detail) }, batchControl);
         var fileControl = new FileControlRecord(1, 1, 1, batchControl.EntryHash, 0m, controlCredits);

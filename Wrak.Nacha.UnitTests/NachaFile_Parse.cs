@@ -6,166 +6,173 @@ namespace Wrak.Nacha.UnitTests;
 public class NachaFile_Parse
 {
     [Fact]
-    public void PPDNoCreditsOrDebitsFile()
+    public void ParsesAPpdFileOfPrenotes()
     {
-        var content = TestFiles.Read(TestFiles.PpdNoCreditsOrDebits);
+        var content = TestFiles.Read(TestFiles.PpdPrenotes);
 
         var file = NachaFile.Parse(content);
 
         var header = file.Header;
-        Assert.Equal(new DateTime(2012, 2, 17, 9, 10, 0), header.FileCreationDateTime);
-        Assert.Equal("065503681", header.ImmediateOrigin);
-        Assert.Equal("065503681", header.ImmediateDestination);
-        Assert.Equal("MY COMPANY USA", header.ImmediateOriginName);
-        Assert.Equal("HANCOCK BANK", header.ImmediateDestinationName);
-        Assert.Equal('A', header.FileIdModifier);
+        Assert.Equal(new DateTime(2019, 8, 14, 7, 45, 0), header.FileCreationDateTime);
+        Assert.Equal("111000025", header.ImmediateOrigin);
+        Assert.Equal("071000013", header.ImmediateDestination);
+        Assert.Equal("HERON LOGISTICS", header.ImmediateOriginName);
+        Assert.Equal("LAKESHORE SAVINGS BANK", header.ImmediateDestinationName);
+        Assert.Equal('B', header.FileIdModifier);
+        Assert.Equal(content.Split('\n')[0], header.RawLine);
 
         var control = file.Control;
         Assert.Equal(1, control.BatchCount);
         Assert.Equal(2, control.BlockCount);
         Assert.Equal(8, control.EntryAddendaCount);
-        Assert.Equal(137163116, control.EntryHash);
+        Assert.Equal(73527231, control.EntryHash);
         Assert.Equal(0, control.TotalCreditAmount);
         Assert.Equal(0, control.TotalDebitAmount);
-        Assert.Equal(content.Split('\n')[0], header.RawLine);
 
         var batch = Assert.Single(file.Batches);
         Assert.Equal(file.Control.BatchCount, file.Batches.Count);
         Assert.Equal("PPD", batch.Header.StandardEntryClassCode);
-        Assert.Equal("MY COMPANY USA", batch.Header.CompanyName);
+        Assert.Equal("HERON LOGISTICS", batch.Header.CompanyName);
+        Assert.Equal("PRENOTE", batch.Header.CompanyEntryDescription);
         Assert.Equal(8, batch.Entries.Count);
-        Assert.Equal("06550334", batch.Entries[0].Detail.ReceivingDfiIdentification);
+        Assert.Equal("02100008", batch.Entries[0].Detail.ReceivingDfiIdentification);
         Assert.Equal(0m, batch.Entries[0].Detail.Amount);
-        Assert.Equal("JOHN M SMITH", batch.Entries[0].Detail.ReceiverName);
+        Assert.Equal("ELENA R VASQUEZ", batch.Entries[0].Detail.ReceiverName);
         Assert.Equal(8, batch.Control.EntryAddendaCount);
-        Assert.Equal(137163116L, batch.Control.EntryHash);
+        Assert.Equal(73527231L, batch.Control.EntryHash);
         Assert.Equal(0m, batch.Control.TotalCreditAmount);
         Assert.Equal(0m, batch.Control.TotalDebitAmount);
         Assert.Equal(8, file.FillerLineCount);
     }
 
     [Fact]
-    public void PPDCreditsNoDebitsFile()
+    public void ParsesAPpdFileOfCredits()
     {
-        var file = NachaFile.Parse(TestFiles.Read(TestFiles.PpdCreditsNoDebits));
+        var file = NachaFile.Parse(TestFiles.Read(TestFiles.PpdCredits));
 
         var header = file.Header;
-        Assert.Equal(new DateTime(2024, 5, 16, 17, 7, 0), header.FileCreationDateTime);
-        Assert.Equal("3555123456", header.ImmediateOrigin);
-        Assert.Equal("124001545", header.ImmediateDestination);
-        Assert.Equal("EXAMPLE HR CO", header.ImmediateOriginName);
-        Assert.Equal("JPMORGAN CHASE BANK, NA", header.ImmediateDestinationName);
-        Assert.Equal('A', header.FileIdModifier);
-
-        var control = file.Control;
-        Assert.Equal(1, control.BatchCount);
-        Assert.Equal(1, control.BlockCount);
-        Assert.Equal(2, control.EntryAddendaCount);
-        Assert.Equal(111111110, control.EntryHash);
-        Assert.Equal(2.82m, control.TotalCreditAmount);
-        Assert.Equal(0, control.TotalDebitAmount);
-
-        var batch = Assert.Single(file.Batches);
-        Assert.Equal("PPD", batch.Header.StandardEntryClassCode);
-        Assert.Equal("EXAMPLE HR CO", batch.Header.CompanyName);
-        Assert.Equal("PAYROLL", batch.Header.CompanyEntryDescription);
-        Assert.Equal(2, batch.Entries.Count);
-        Assert.Equal("12345678", batch.Entries[0].Detail.ReceivingDfiIdentification);
-        Assert.Equal(1.35m, batch.Entries[0].Detail.Amount);
-        Assert.Equal("JANE Q PUBLIC", batch.Entries[0].Detail.ReceiverName);
-        Assert.Equal(1.47m, batch.Entries[1].Detail.Amount);
-        Assert.Equal(2.82m, batch.Control.TotalCreditAmount);
-        Assert.Equal(0m, batch.Control.TotalDebitAmount);
-    }
-
-    [Fact]
-    public void CCDDebitsNoCreditsFile1()
-    {
-        var file = NachaFile.Parse(TestFiles.Read(TestFiles.CcdDebitsNoCredits1));
-
-        var header = file.Header;
-        Assert.Equal(new DateTime(2024, 4, 24, 18, 22, 0), header.FileCreationDateTime);
-        Assert.Equal("3555123456", header.ImmediateOrigin);
-        Assert.Equal("124001545", header.ImmediateDestination);
-        Assert.Equal("EXAMPLE PAYROLL", header.ImmediateOriginName);
-        Assert.Equal("JPMORGAN CHASE BANK, NA", header.ImmediateDestinationName);
-        Assert.Equal('A', header.FileIdModifier);
-
-        var control = file.Control;
-        Assert.Equal(1, control.BatchCount);
-        Assert.Equal(1, control.BlockCount);
-        Assert.Equal(4, control.EntryAddendaCount);
-        Assert.Equal(47660213, control.EntryHash);
-        Assert.Equal(0, control.TotalCreditAmount);
-        Assert.Equal(32143.92m, control.TotalDebitAmount);
-
-        var batch = Assert.Single(file.Batches);
-        Assert.Equal("CCD", batch.Header.StandardEntryClassCode);
-        Assert.Equal("ACME SUPPLY CO", batch.Header.CompanyName);
-        Assert.Equal(4, batch.Entries.Count);
-        Assert.Equal("01140007", batch.Entries[0].Detail.ReceivingDfiIdentification);
-        Assert.Equal(614.40m, batch.Entries[0].Detail.Amount);
-        Assert.Equal("Acme Widgets LLC", batch.Entries[0].Detail.ReceiverName);
-        Assert.Equal(32143.92m, batch.Control.TotalDebitAmount);
-        Assert.Equal(0m, batch.Control.TotalCreditAmount);
-    }
-
-    [Fact]
-    public void CCDDebitsNoCreditsFile2()
-    {
-        var file = NachaFile.Parse(TestFiles.Read(TestFiles.CcdDebitsNoCredits2));
-
-        var header = file.Header;
-        Assert.Equal(new DateTime(2024, 4, 5, 17, 22, 0), header.FileCreationDateTime);
-        Assert.Equal("3555123456", header.ImmediateOrigin);
-        Assert.Equal("124001545", header.ImmediateDestination);
-        Assert.Equal("EXAMPLE PAYROLL", header.ImmediateOriginName);
-        Assert.Equal("JPMORGAN CHASE BANK, NA", header.ImmediateDestinationName);
+        Assert.Equal(new DateTime(2023, 11, 8, 14, 32, 0), header.FileCreationDateTime);
+        Assert.Equal("061000052", header.ImmediateOrigin);
+        Assert.Equal("322271627", header.ImmediateDestination);
+        Assert.Equal("PINEWOOD DENTAL", header.ImmediateOriginName);
+        Assert.Equal("CASCADE TRUST CO", header.ImmediateDestinationName);
         Assert.Equal('A', header.FileIdModifier);
 
         var control = file.Control;
         Assert.Equal(1, control.BatchCount);
         Assert.Equal(1, control.BlockCount);
         Assert.Equal(3, control.EntryAddendaCount);
-        Assert.Equal(36418578, control.EntryHash);
-        Assert.Equal(0, control.TotalCreditAmount);
-        Assert.Equal(108260.5m, control.TotalDebitAmount);
+        Assert.Equal(43427171, control.EntryHash);
+        Assert.Equal(2637.77m, control.TotalCreditAmount);
+        Assert.Equal(0, control.TotalDebitAmount);
 
         var batch = Assert.Single(file.Batches);
-        Assert.Equal("CCD", batch.Header.StandardEntryClassCode);
-        Assert.Equal("ACME SUPPLY CO", batch.Header.CompanyName);
+        Assert.Equal("PPD", batch.Header.StandardEntryClassCode);
+        Assert.Equal("PINEWOOD DENTAL", batch.Header.CompanyName);
+        Assert.Equal("PAYROLL", batch.Header.CompanyEntryDescription);
+        Assert.Equal(new DateTime(2023, 11, 10), batch.Header.EffectiveEntryDate);
         Assert.Equal(3, batch.Entries.Count);
-        Assert.Equal("12210002", batch.Entries[0].Detail.ReceivingDfiIdentification);
-        Assert.Equal(72027.31m, batch.Entries[0].Detail.Amount);
-        Assert.Equal("say cheese", batch.Entries[0].Detail.ReceiverName);
-        Assert.Equal(108260.50m, batch.Control.TotalDebitAmount);
+        Assert.Equal("32227162", batch.Entries[0].Detail.ReceivingDfiIdentification);
+        Assert.Equal(1250.00m, batch.Entries[0].Detail.Amount);
+        Assert.Equal("MARISOL T DUARTE", batch.Entries[0].Detail.ReceiverName);
+        Assert.Equal(987.65m, batch.Entries[1].Detail.Amount);
+        Assert.Equal(400.12m, batch.Entries[2].Detail.Amount);
+        Assert.Equal(2637.77m, batch.Control.TotalCreditAmount);
+        Assert.Equal(0m, batch.Control.TotalDebitAmount);
     }
 
     [Fact]
-    public void InvalidFile()
+    public void ParsesACcdFileOfDebitsWithALegacyHeader()
+    {
+        var file = NachaFile.Parse(TestFiles.Read(TestFiles.CcdDebitsLegacyHeader));
+
+        var header = file.Header;
+        Assert.Equal(0, header.PriorityCode);
+        Assert.Equal(new DateTime(2022, 3, 11, 9, 56, 0), header.FileCreationDateTime);
+        Assert.Equal("5072916384", header.ImmediateOrigin);
+        Assert.Equal("091000019", header.ImmediateDestination);
+        Assert.Equal("DELTA MILLWORK", header.ImmediateOriginName);
+        Assert.Equal("EASTBROOK NATIONAL", header.ImmediateDestinationName);
+        Assert.Equal('C', header.FileIdModifier);
+
+        var control = file.Control;
+        Assert.Equal(1, control.BatchCount);
+        Assert.Equal(1, control.BlockCount);
+        Assert.Equal(4, control.EntryAddendaCount);
+        Assert.Equal(14800056, control.EntryHash);
+        Assert.Equal(0, control.TotalCreditAmount);
+        Assert.Equal(31094.59m, control.TotalDebitAmount);
+
+        var batch = Assert.Single(file.Batches);
+        Assert.Equal("CCD", batch.Header.StandardEntryClassCode);
+        Assert.Equal("DELTA MILLWORK", batch.Header.CompanyName);
+        Assert.Equal(4, batch.Entries.Count);
+        Assert.Equal("02100008", batch.Entries[0].Detail.ReceivingDfiIdentification);
+        Assert.Equal(8412.50m, batch.Entries[0].Detail.Amount);
+        Assert.Equal("NORTHGATE FREIGHT INC", batch.Entries[0].Detail.ReceiverName);
+        Assert.Equal(31094.59m, batch.Control.TotalDebitAmount);
+        Assert.Equal(0m, batch.Control.TotalCreditAmount);
+    }
+
+    [Fact]
+    public void ParsesADebitsOnlyCcdFileWithLowercaseReceiverNames()
+    {
+        var file = NachaFile.Parse(TestFiles.Read(TestFiles.CcdDebits));
+
+        var header = file.Header;
+        Assert.Equal(new DateTime(2024, 6, 18, 11, 5, 0), header.FileCreationDateTime);
+        Assert.Equal("091000019", header.ImmediateOrigin);
+        Assert.Equal("061000052", header.ImmediateDestination);
+        Assert.Equal("GRANITE BUILDERS", header.ImmediateOriginName);
+        Assert.Equal("TIDEWATER BANK", header.ImmediateDestinationName);
+        Assert.Equal('A', header.FileIdModifier);
+
+        var control = file.Control;
+        Assert.Equal(1, control.BatchCount);
+        Assert.Equal(1, control.BlockCount);
+        Assert.Equal(3, control.EntryAddendaCount);
+        Assert.Equal(45427168, control.EntryHash);
+        Assert.Equal(0, control.TotalCreditAmount);
+        Assert.Equal(14603.75m, control.TotalDebitAmount);
+
+        var batch = Assert.Single(file.Batches);
+        Assert.Equal("CCD", batch.Header.StandardEntryClassCode);
+        Assert.Equal(ServiceClassCode.DebitsOnly, batch.Header.ServiceClassCode);
+        Assert.Equal("GRANITE BUILDERS", batch.Header.CompanyName);
+        Assert.Equal("061824", batch.Header.CompanyDescriptiveDate);
+        Assert.Equal(3, batch.Entries.Count);
+        Assert.Equal("32227162", batch.Entries[0].Detail.ReceivingDfiIdentification);
+        Assert.Equal(3184.00m, batch.Entries[0].Detail.Amount);
+        Assert.Equal("river city plumbing", batch.Entries[0].Detail.ReceiverName);
+        Assert.Equal(string.Empty, batch.Entries[1].Detail.IdentificationNumber);
+        Assert.Equal(14603.75m, batch.Control.TotalDebitAmount);
+    }
+
+    [Fact]
+    public void ThrowsOnATruncatedFile()
     {
         var ex = Assert.Throws<NachaParseException>(() => NachaFile.Parse(TestFiles.Read(TestFiles.Truncated)));
 
         Assert.Equal(6, ex.LineNumber);
         Assert.Contains("Line 6", ex.Message);
-        Assert.Contains("found 52", ex.Message);
+        Assert.Contains("found 47", ex.Message);
     }
 
     [Fact]
     public void ParsesFromATextReader()
     {
-        using var reader = new StringReader(TestFiles.Read(TestFiles.PpdCreditsNoDebits));
+        using var reader = new StringReader(TestFiles.Read(TestFiles.PpdCredits));
 
         var file = NachaFile.Parse(reader);
 
-        Assert.Equal(111111110, file.Control.EntryHash);
+        Assert.Equal(43427171, file.Control.EntryHash);
     }
 
     [Fact]
     public void SetsTheSourceLineAndNumberOnEveryRecord()
     {
-        var file = NachaFile.Parse(TestFiles.Read(TestFiles.CcdDebitsNoCredits1));
-        var lines = TestFiles.RecordLines(TestFiles.CcdDebitsNoCredits1);
+        var file = NachaFile.Parse(TestFiles.Read(TestFiles.CcdDebitsLegacyHeader));
+        var lines = TestFiles.RecordLines(TestFiles.CcdDebitsLegacyHeader);
 
         Assert.Equal(lines, TestFiles.RawLines(file));
         Assert.Equal(1, file.Header.LineNumber);

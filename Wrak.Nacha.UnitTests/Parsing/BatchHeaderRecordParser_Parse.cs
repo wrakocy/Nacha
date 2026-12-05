@@ -6,8 +6,8 @@ namespace Wrak.Nacha.UnitTests.Parsing;
 public class BatchHeaderRecordParser_Parse
 {
     private static readonly BatchHeaderRecordParser Parser = new();
-    private static readonly string PpdLine = TestFiles.Line(TestFiles.PpdNoCreditsOrDebits, 1);
-    private static readonly string CcdLine = TestFiles.Line(TestFiles.CcdDebitsNoCredits1, 1);
+    private static readonly string PpdLine = TestFiles.Line(TestFiles.PpdPrenotes, 1);
+    private static readonly string CcdLine = TestFiles.Line(TestFiles.CcdDebitsLegacyHeader, 1);
 
     [Fact]
     public void ParsesEveryField()
@@ -15,17 +15,17 @@ public class BatchHeaderRecordParser_Parse
         var record = Parser.Parse(CcdLine, 2);
 
         Assert.Equal(ServiceClassCode.MixedDebitsAndCredits, record.ServiceClassCode);
-        Assert.Equal("ACME SUPPLY CO", record.CompanyName);
+        Assert.Equal("DELTA MILLWORK", record.CompanyName);
         Assert.Equal(string.Empty, record.CompanyDiscretionaryData);
-        Assert.Equal("9000000002", record.CompanyIdentification);
+        Assert.Equal("4619375028", record.CompanyIdentification);
         Assert.Equal("CCD", record.StandardEntryClassCode);
-        Assert.Equal("INVOICE", record.CompanyEntryDescription);
+        Assert.Equal("VENDORPMT", record.CompanyEntryDescription);
         Assert.Equal(string.Empty, record.CompanyDescriptiveDate);
-        Assert.Equal(new DateTime(2024, 4, 25), record.EffectiveEntryDate);
-        Assert.Equal("116", record.SettlementDate);
+        Assert.Equal(new DateTime(2022, 3, 14), record.EffectiveEntryDate);
+        Assert.Equal("073", record.SettlementDate);
         Assert.Equal('1', record.OriginatorStatusCode);
         Assert.Equal("00000000", record.OriginatingDfiIdentification);
-        Assert.Equal(89, record.BatchNumber);
+        Assert.Equal(41, record.BatchNumber);
         Assert.Equal(CcdLine, record.RawLine);
         Assert.Equal(2, record.LineNumber);
     }
@@ -43,7 +43,7 @@ public class BatchHeaderRecordParser_Parse
     [Fact]
     public void ParsesAFilledDescriptiveDate()
     {
-        Assert.Equal("120220", Parser.Parse(PpdLine, 1).CompanyDescriptiveDate);
+        Assert.Equal("190815", Parser.Parse(PpdLine, 1).CompanyDescriptiveDate);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class BatchHeaderRecordParser_Parse
     [Fact]
     public void KeepsAFilledSettlementDateAsARawString()
     {
-        Assert.Equal("116", Parser.Parse(CcdLine, 1).SettlementDate);
+        Assert.Equal("073", Parser.Parse(CcdLine, 1).SettlementDate);
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public class BatchHeaderRecordParser_Parse
 
     [Theory]
     [InlineData(2, "2X0", "Service Class Code")]
-    [InlineData(70, "24O425", "Effective Entry Date")]
+    [InlineData(70, "22O314", "Effective Entry Date")]
     [InlineData(80, "0000000X", "Originating DFI Identification")]
     [InlineData(88, "00000A9", "Batch Number")]
     public void ThrowsOnMalformedFields(int position, string text, string fieldName)

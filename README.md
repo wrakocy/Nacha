@@ -46,7 +46,7 @@ try
 }
 catch (NachaParseException ex)
 {
-    Console.WriteLine(ex.Message);    // Line 6: Expected 94 characters but found 52.
+    Console.WriteLine(ex.Message);    // Line 6: Expected 94 characters but found 47.
     Console.WriteLine(ex.LineNumber); // 6
 }
 ```
@@ -60,7 +60,7 @@ IReadOnlyList<NachaValidationError> errors = new NachaFileValidator().Validate(f
 
 foreach (NachaValidationError error in errors)
 {
-    Console.WriteLine(error);   // Line 6: Routing number 221002024 has an invalid check digit. (InvalidRoutingNumber)
+    Console.WriteLine(error);   // Line 3: Routing number 112233445 has an invalid check digit. (InvalidRoutingNumber)
 }
 ```
 
@@ -102,7 +102,7 @@ Records are immutable and have public constructors, so you can also build a file
 | `FileHeaderRecord`, `BatchHeaderRecord`, `EntryDetailRecord`, `BatchControlRecord`, `FileControlRecord` | one property per field |
 | `PaymentAddendaRecord` (05), `NotificationOfChangeAddendaRecord` (98), `ReturnAddendaRecord` (99) | derive from `AddendaRecord` |
 
-Values are typed: text is trimmed (empty fields are `""`, never `null`), amounts are `decimal` dollars, counts are `int`, entry hashes are `long`, `YYMMDD` dates are `DateTime` (year = 2000 + YY), and an optional date or time that is blank is `null`. A 9-digit Immediate Origin such as `" 065503681"` comes back as `065503681`; a 10-digit company ID is kept whole.
+Values are typed: text is trimmed (empty fields are `""`, never `null`), amounts are `decimal` dollars, counts are `int`, entry hashes are `long`, `YYMMDD` dates are `DateTime` (year = 2000 + YY), and an optional date or time that is blank is `null`. A 9-digit Immediate Origin such as `" 111000025"` comes back as `111000025`; a 10-digit company ID is kept whole.
 
 ## Supported
 
