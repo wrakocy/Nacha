@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Version>1.0.0</Version>
+    <Authors>William Rakocy</Authors>
+    <Title>A zero-dependency NACHA (ACH) file parser and validator.</Title>
+    <PackageId>Wrak.Nacha</PackageId>
+    <Product>Wrak.Nacha</Product>
+    <Description>A zero-dependency class library that parses NACHA (ACH) flat files into an immutable object model and optionally validates them against Nacha business rules.</Description>
+    <PackageProjectUrl>https://github.com/wrakocy/Nacha</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/wrakocy/Nacha</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>nacha;ach;parser;banking;payments;netstandard</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Wrak.Nacha.Tests" />
+  </ItemGroup>
+
+</Project>
