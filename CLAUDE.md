@@ -23,7 +23,7 @@ CI is GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)
 ## Guardrails
 
 - **Never** add a package dependency to `Wrak.Nacha`; it must stay zero-dependency (no `System.Memory`, so no `Span<T>`; use `Substring`). Test-only packages go in `Wrak.Nacha.UnitTests`.
-- **Never** narrow the `TargetFramework` (`netstandard2.0`) or the test project's `TargetFrameworks`.
+- **Never** narrow the library's `TargetFramework` (`netstandard2.0`) or the test project's `TargetFrameworks` (`net48;net11.0`: .NET Framework plus the newest .NET). `net48` tests need Windows, so CI runs on `windows-latest`.
 - **Always** bump `<Version>` in [Wrak.Nacha.csproj](Wrak.Nacha/Wrak.Nacha.csproj) for any public API change.
 - Parsing is strict on **format only** (length, numeric/date syntax, record order). Business rules (check digits, hashes, totals, counts) belong in `NachaFileValidator`, never in a parser. Real files break these rules and must still parse.
 - Nothing in `Records/`, `Layouts/` or `Validation/` may reference `Parsing`. Parsing depends on the model, never the reverse.

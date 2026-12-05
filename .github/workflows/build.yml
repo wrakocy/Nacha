@@ -11,7 +11,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Windows: the test project targets net48, which needs the .NET Framework runtime.
+    runs-on: windows-latest
 
     steps:
       - name: Checkout
@@ -20,11 +21,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: |
-            8.0.x
-            9.0.x
-            10.0.x
-            11.0.x
+          dotnet-version: 11.0.x
 
       - name: Restore
         run: dotnet restore Wrak.Nacha.slnx
