@@ -48,6 +48,16 @@ public class NachaFileValidator_Validate
     [InlineData(TestFiles.CtxThreeAddenda)]
     [InlineData(TestFiles.Return)]
     [InlineData(TestFiles.Noc)]
+    [InlineData(TestFiles.WebDebits)]
+    [InlineData(TestFiles.TelDebits)]
+    [InlineData(TestFiles.PpdPayrollMixed)]
+    [InlineData(TestFiles.PpdLedgerLoanCodes)]
+    [InlineData(TestFiles.CcdZeroDollarRemittance)]
+    [InlineData(TestFiles.PpdCreditsNoFiller)]
+    [InlineData(TestFiles.SameDayAch)]
+    [InlineData(TestFiles.ReturnDatesOfDeath)]
+    [InlineData(TestFiles.NocChangeCodes)]
+    [InlineData(TestFiles.LargeFile)]
     public void FindsNothingInAValidFile(string fixture)
     {
         var errors = Validate(NachaFile.Parse(TestFiles.Read(fixture)));

@@ -14,10 +14,21 @@ internal static class TestFiles
     public const string CtxThreeAddenda = "ctx-three-addenda.ach";
     public const string Return = "return.ach";
     public const string Noc = "noc.ach";
+    public const string WebDebits = "web-debits.ach";
+    public const string TelDebits = "tel-debits.ach";
+    public const string PpdPayrollMixed = "ppd-payroll-mixed.ach";
+    public const string PpdLedgerLoanCodes = "ppd-ledger-loan-codes.ach";
+    public const string CcdZeroDollarRemittance = "ccd-zero-dollar-remittance.ach";
+    public const string PpdCreditsNoFiller = "ppd-credits-no-filler.ach";
+    public const string SameDayAch = "same-day-ach.ach";
+    public const string ReturnDatesOfDeath = "return-dates-of-death.ach";
+    public const string NocChangeCodes = "noc-change-codes.ach";
+    public const string LargeFile = "large-file.ach";
 
     public static readonly string[] BalancedFixtures =
     {
-        PpdPrenotes, PpdCredits, CcdDebitsLegacyHeader, CcdDebits,
+        PpdPrenotes, PpdCredits, CcdDebitsLegacyHeader, CcdDebits, WebDebits, TelDebits, PpdPayrollMixed, PpdLedgerLoanCodes,
+        CcdZeroDollarRemittance, PpdCreditsNoFiller, SameDayAch, ReturnDatesOfDeath, NocChangeCodes, LargeFile,
     };
 
     public static string Read(string name)
