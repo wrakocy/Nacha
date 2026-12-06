@@ -7,6 +7,12 @@ internal static class LayoutAssert
 {
     public static void CoversWholeRecord(IReadOnlyList<FieldDefinition> fields)
     {
+        foreach (var field in fields)
+        {
+            var expected = field.Name is "Immediate Destination" or "Immediate Origin" ? FieldJustification.Right : FieldJustification.Left;
+            Assert.True(field.Justification == expected, $"{field.Name} should be {expected}-justified");
+        }
+
         var next = 1;
         foreach (var field in fields)
         {

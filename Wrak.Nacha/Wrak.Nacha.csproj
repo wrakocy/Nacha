@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Authors>William Rakocy</Authors>
     <Title>A zero-dependency NACHA (ACH) file parser and validator.</Title>
     <PackageId>Wrak.Nacha</PackageId>

@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace Wrak.Nacha.Parsing;
 
 /// <summary>
@@ -16,7 +14,7 @@ public class NachaParseException : NachaException
     /// <param name="fieldName">The name of the offending field, if any.</param>
     /// <param name="position">The 1-based position of the offending field's first character, if any.</param>
     public NachaParseException(string detail, int? lineNumber = null, char? recordType = null, string? fieldName = null, int? position = null)
-        : base(BuildMessage(detail, lineNumber, recordType, fieldName, position))
+        : base(LocationMessage.Build(detail, lineNumber, recordType, fieldName, position))
     {
         LineNumber = lineNumber;
         RecordType = recordType;
@@ -35,39 +33,4 @@ public class NachaParseException : NachaException
 
     /// <summary>The 1-based position of the offending field's first character, if the problem is in a single field.</summary>
     public int? Position { get; }
-
-    private static string BuildMessage(string detail, int? lineNumber, char? recordType, string? fieldName, int? position)
-    {
-        var location = new StringBuilder();
-        if (lineNumber.HasValue)
-        {
-            location.Append("Line ").Append(lineNumber.Value);
-        }
-
-        if (recordType.HasValue)
-        {
-            AppendSeparator(location);
-            location.Append("record type ").Append(CharText.DescribeRecordType(recordType.Value));
-        }
-
-        if (fieldName != null)
-        {
-            AppendSeparator(location);
-            location.Append("field '").Append(fieldName).Append('\'');
-            if (position.HasValue)
-            {
-                location.Append(" (position ").Append(position.Value).Append(')');
-            }
-        }
-
-        return location.Length == 0 ? detail : location + ": " + detail;
-    }
-
-    private static void AppendSeparator(StringBuilder builder)
-    {
-        if (builder.Length > 0)
-        {
-            builder.Append(", ");
-        }
-    }
 }
