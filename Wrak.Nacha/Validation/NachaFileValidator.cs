@@ -313,7 +313,7 @@ public sealed class NachaFileValidator
                 {
                     errors.Add(Error(
                         NachaValidationCode.InvalidCharacter,
-                        $"{property.Name} contains U+{(int)ch:X4}, which is outside the allowed ASCII range 0x20-0x7E.",
+                        $"{property.Name} contains {CharText.CodePoint(ch)}, which is outside the allowed ASCII range 0x20-0x7E.",
                         record));
                     break;
                 }

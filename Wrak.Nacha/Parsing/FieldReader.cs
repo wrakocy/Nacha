@@ -27,7 +27,7 @@ internal sealed class FieldReader
     {
         if (RecordTypeChar != expected)
         {
-            throw Fail(RecordLayout.RecordType, $"expected record type '{expected}' but found {NachaParseException.DescribeRecordType(RecordTypeChar)}");
+            throw Fail(RecordLayout.RecordType, $"expected record type '{expected}' but found {CharText.DescribeRecordType(RecordTypeChar)}");
         }
     }
 
@@ -46,7 +46,7 @@ internal sealed class FieldReader
         var bad = FirstNonDigit(text);
         if (bad >= 0)
         {
-            throw Fail(field, $"expected {field.Length} digit(s) but found {CodePoint(text[bad])} at position {field.Start + bad}");
+            throw Fail(field, $"expected {field.Length} digit(s) but found {CharText.CodePoint(text[bad])} at position {field.Start + bad}");
         }
 
         return text;
@@ -71,7 +71,7 @@ internal sealed class FieldReader
             case "1":
                 return true;
             default:
-                throw Fail(field, $"expected '0' or '1' but found {CodePoint(text[0])}");
+                throw Fail(field, $"expected '0' or '1' but found {CharText.CodePoint(text[0])}");
         }
     }
 
@@ -135,8 +135,6 @@ internal sealed class FieldReader
 
         return -1;
     }
-
-    private static string CodePoint(char c) => $"U+{(int)c:X4}";
 
     private static bool IsBlank(string text)
     {
