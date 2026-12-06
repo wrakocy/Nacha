@@ -128,6 +128,18 @@ public class NachaFileValidator_Validate
         AssertExactly(Mutated(TestFiles.MultiBatch, l => l[BatchControl1] = TestFiles.Put(l[BatchControl1], 45, "1555000009")), BatchCompanyIdentificationMismatch);
 
     [Fact]
+    public void BatchControlCompanyIdentificationMessageEchoesNeitherValue()
+    {
+        var file = Mutated(TestFiles.MultiBatch, l => l[BatchControl1] = TestFiles.Put(l[BatchControl1], 45, "1555000009"));
+        var error = Assert.Single(Validate(file));
+
+        var headerId = file.Batches[0].Header.CompanyIdentification;
+        Assert.NotEmpty(headerId);
+        Assert.DoesNotContain("1555000009", error.Message);
+        Assert.DoesNotContain(headerId, error.Message);
+    }
+
+    [Fact]
     public void BatchControlOriginatingDfi() =>
         AssertExactly(Mutated(TestFiles.MultiBatch, l => l[BatchControl1] = TestFiles.Put(l[BatchControl1], 80, "01100002")), BatchOriginatingDfiMismatch);
 

@@ -25,6 +25,15 @@ public class NachaParseException_Message
         Assert.Equal("field 'Amount': boom", new NachaParseException("boom", fieldName: "Amount").Message);
     }
 
+    [Theory]
+    [InlineData('\u001b', "Line 3, record type U+001B: boom")]
+    [InlineData('é', "Line 3, record type U+00E9: boom")]
+    [InlineData(' ', "Line 3, record type U+0020: boom")]
+    public void NamesAnUnprintableRecordTypeByCodePoint(char recordType, string expected)
+    {
+        Assert.Equal(expected, new NachaParseException("boom", 3, recordType).Message);
+    }
+
     [Fact]
     public void ExposesTheLocationAsProperties()
     {

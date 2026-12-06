@@ -21,4 +21,13 @@ public class FieldReader_Flag
         var ex = Fails(() => Reader(79, text).Flag(Field(79, 1)));
         Assert.Equal(79, ex.Position);
     }
+
+    [Fact]
+    public void NamesTheBadCharacterWithoutEchoingIt()
+    {
+        var ex = Fails(() => Reader(79, "Y").Flag(Field(79, 1)));
+
+        Assert.Contains("U+0059", ex.Message);
+        Assert.DoesNotContain("'Y'", ex.Message);
+    }
 }

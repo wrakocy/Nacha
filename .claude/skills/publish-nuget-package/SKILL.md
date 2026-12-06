@@ -5,7 +5,7 @@ description: Publish a new Wrak.Nacha version to NuGet after a feature or refact
 
 # Publishing to NuGet
 
-Publishing happens via [.github/workflows/publish.yml](../../../.github/workflows/publish.yml), triggered by pushing a `vX.Y.Z` tag. That workflow builds, tests, packs, and pushes to NuGet.org using Trusted Publishing (OIDC) — there is no API key involved anywhere in this flow, and this skill never runs `dotnet nuget push` itself. Never start the workflow manually (`workflow_dispatch`): that path skips the release review in step 6.
+Publishing happens via [.github/workflows/publish.yml](../../../.github/workflows/publish.yml), triggered by pushing a `vX.Y.Z` tag. That workflow builds, tests, packs, and pushes to NuGet.org using Trusted Publishing (OIDC) — no long-lived API key or secret is stored anywhere (the `NuGet/login` step exchanges the OIDC token for a short-lived key that is used for the push), and this skill never runs `dotnet nuget push` itself. The tag is the workflow's only trigger; never add a manual one (`workflow_dispatch`), because it would skip the release review in step 6.
 
 This repo bumps `<Version>` in `Wrak.Nacha.csproj` for every public-facing change. Follow that pattern.
 
@@ -37,6 +37,6 @@ This repo bumps `<Version>` in `Wrak.Nacha.csproj` for every public-facing chang
 
 ## One-time repo setup (not part of a normal publish — do only if asked)
 
-- A `NUGET_USER` secret (nuget.org profile name, not email) must exist, scoped to the `release` GitHub Environment (Settings → Environments → `release` → Environment secrets) rather than as a plain repository secret — that way it's only exposed to a run that's already passed the required-reviewer approval.
+- A `NUGET_USER` secret (nuget.org profile name, not email) must exist, scoped to the `release` GitHub Environment (Settings → Environments → `release` → Environment secrets) rather than as a plain repository secret — that way it's only exposed to runs of the `release` environment. If the environment has required reviewers, it's only exposed to a run that has passed their approval; as of this writing none are configured.
 - A Trusted Publishing policy must exist on nuget.org (Account → Trusted Publishing) for repository owner `wrakocy`, repository `Nacha`, workflow file `publish.yml`.
 - Optionally, a `release` GitHub Environment with required reviewers, for a manual approval gate on every publish.

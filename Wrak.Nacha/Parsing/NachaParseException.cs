@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace Wrak.Nacha.Parsing;
@@ -47,7 +48,7 @@ public class NachaParseException : NachaException
         if (recordType.HasValue)
         {
             AppendSeparator(location);
-            location.Append("record type '").Append(recordType.Value).Append('\'');
+            location.Append("record type ").Append(DescribeRecordType(recordType.Value));
         }
 
         if (fieldName != null)
@@ -62,6 +63,9 @@ public class NachaParseException : NachaException
 
         return location.Length == 0 ? detail : location + ": " + detail;
     }
+
+    internal static string DescribeRecordType(char c) =>
+        c > ' ' && c < '\u007f' ? "'" + c + "'" : "U+" + ((int)c).ToString("X4", CultureInfo.InvariantCulture);
 
     private static void AppendSeparator(StringBuilder builder)
     {

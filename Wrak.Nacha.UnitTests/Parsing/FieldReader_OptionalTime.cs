@@ -30,4 +30,13 @@ public class FieldReader_OptionalTime
         var ex = Fails(() => Reader(30, text).OptionalTime(Field(30, 4)));
         Assert.Equal(30, ex.Position);
     }
+
+    [Fact]
+    public void DoesNotEchoTheValue()
+    {
+        var ex = Fails(() => Reader(30, "2400").OptionalTime(Field(30, 4)));
+
+        Assert.Contains("HHMM", ex.Message);
+        Assert.DoesNotContain("2400", ex.Message);
+    }
 }

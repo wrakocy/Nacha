@@ -31,6 +31,15 @@ public class FieldReader_Date
     }
 
     [Fact]
+    public void DoesNotEchoTheValue()
+    {
+        var ex = Fails(() => Reader(24, "121301").Date(Field(24, 6)));
+
+        Assert.Contains("YYMMDD", ex.Message);
+        Assert.DoesNotContain("121301", ex.Message);
+    }
+
+    [Fact]
     public void IgnoresTheCurrentCulture()
     {
         var original = CultureInfo.CurrentCulture;

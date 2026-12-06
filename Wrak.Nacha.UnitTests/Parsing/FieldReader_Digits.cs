@@ -24,6 +24,23 @@ public class FieldReader_Digits
     }
 
     [Fact]
+    public void NamesTheBadCharacterWithoutEchoingTheValue()
+    {
+        var ex = Fails(() => Reader(4, "12A45678").Digits(Field(4, 8)));
+
+        Assert.Contains("U+0041 at position 6", ex.Message);
+        Assert.DoesNotContain("12A45678", ex.Message);
+    }
+
+    [Fact]
+    public void ThrowsOnAnEmptyField()
+    {
+        var ex = Fails(() => Reader(4, "12345678").Digits(Field(4, 0)));
+
+        Assert.Equal(4, ex.Position);
+    }
+
+    [Fact]
     public void RejectsNonAsciiDigits()
     {
         // Arabic-Indic digits are digits to char.IsDigit but not NACHA numeric.

@@ -186,7 +186,11 @@ public sealed class NachaFileValidator
 
         if (control.CompanyIdentification != header.CompanyIdentification)
         {
-            errors.Add(Mismatch(NachaValidationCode.BatchCompanyIdentificationMismatch, "Batch control company identification", control.CompanyIdentification, header.CompanyIdentification, control));
+            // No values in the message: the company identification is often a tax ID.
+            errors.Add(Error(
+                NachaValidationCode.BatchCompanyIdentificationMismatch,
+                $"Batch control company identification does not match the header of batch {header.BatchNumber}.",
+                control));
         }
 
         if (control.OriginatingDfiIdentification != header.OriginatingDfiIdentification)

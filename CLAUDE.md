@@ -70,6 +70,6 @@ Reviewers are read-only; the session that made the change applies the fixes.
 
 ## Publishing to NuGet
 
-Publishing runs through the `Publish to NuGet` workflow ([.github/workflows/publish.yml](.github/workflows/publish.yml)) using NuGet Trusted Publishing (OIDC); the agent never runs `dotnet nuget push` and never starts the workflow manually (`workflow_dispatch`), because that path skips the release review. Pushing a reviewed `vX.Y.Z` tag triggers it.
+Publishing runs through the `Publish to NuGet` workflow ([.github/workflows/publish.yml](.github/workflows/publish.yml)) using NuGet Trusted Publishing (OIDC); the agent never runs `dotnet nuget push`. Pushing a reviewed `vX.Y.Z` tag is the only trigger; never add a manual one (`workflow_dispatch`), because it would bypass the release review.
 
 After finishing a feature, ask the user whether to publish; don't publish unprompted. **Never push a `vX.Y.Z` release tag without the user explicitly confirming the exact version number first**; a NuGet version can never be overwritten or deleted. Use the `publish-nuget-package` skill.
