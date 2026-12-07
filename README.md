@@ -4,7 +4,13 @@
 
 # Wrak.Nacha
 
-Read, write and validate [NACHA](https://www.nacha.org/) (ACH) files in .NET. No dependencies, targets `netstandard2.0` (.NET Framework 4.6.1+ and all modern .NET).
+A zero-dependency .NET library that parses [NACHA](https://www.nacha.org/) (ACH) flat files into an immutable object model, writes them back out, and optionally checks them against Nacha's business rules.
+
+- Targets `netstandard2.0`: .NET Framework 4.6.1+ and every .NET Core / .NET 5+ runtime.
+- No package dependencies.
+- Reads and writes every record type (file header, batch header, entry detail, addenda 05 / 98 / 99, batch control, file control). IAT is not supported.
+
+> **Developed with AI tools, reviewed by people.** This library is written with the help of an AI coding assistant (Claude Code). The maintainer reviews every change before it is committed and approves every release, and each change also gets an automated code review and security review. The test suite and the review rules are in the repository.
 
 ```
 dotnet add package Wrak.Nacha
@@ -78,5 +84,4 @@ The builder numbers batches, sets trace numbers and addenda indicators, and comp
 ## Good to know
 
 - Supported: PPD, CCD, WEB, TEL, CTX, COR and the other common SEC codes, with addenda 05, 98 and 99. IAT, ADV and addenda 10-18 are not.
-- The library is written with an AI coding assistant (Claude Code). The maintainer reviews every change and approves every release, and each change also gets an automated code review and security review.
 - Performance numbers are in [docs/benchmarks.md](https://github.com/wrakocy/Nacha/blob/main/docs/benchmarks.md).
