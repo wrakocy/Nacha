@@ -1,5 +1,6 @@
 using Wrak.Nacha.Parsing;
 using Wrak.Nacha.Records;
+using Wrak.Nacha.Writing;
 
 namespace Wrak.Nacha;
 
@@ -49,4 +50,34 @@ public sealed class NachaFile
     /// <exception cref="NachaParseException">The text is not a well-formed NACHA file.</exception>
     public static NachaFile Parse(TextReader reader, NachaReaderOptions? options = null) =>
         new NachaFileReader(options).Read(reader);
+
+    /// <summary>Writes the file as NACHA text. Checks format only; the control records are written as the model holds them.</summary>
+    /// <param name="writer">The destination. It is not closed.</param>
+    /// <param name="options">Writer options, or <see langword="null"/> for the defaults (CRLF, padded to a block of 10 lines).</param>
+    /// <exception cref="NachaWriteException">A field cannot be written in NACHA format; nothing was written.</exception>
+    public void WriteTo(TextWriter writer, NachaWriterOptions? options = null) =>
+        new NachaFileWriter(options).Write(this, writer);
+
+    /// <summary>Writes the file as ASCII NACHA text with no byte order mark. Checks format only.</summary>
+    /// <param name="stream">The destination. It is left open.</param>
+    /// <param name="options">Writer options, or <see langword="null"/> for the defaults (CRLF, padded to a block of 10 lines).</param>
+    /// <exception cref="NachaWriteException">A field cannot be written in NACHA format; nothing was written.</exception>
+    public void WriteTo(Stream stream, NachaWriterOptions? options = null) =>
+        new NachaFileWriter(options).Write(this, stream);
+
+    /// <summary>Returns the file as NACHA text. Checks format only; the control records are written as the model holds them.</summary>
+    /// <param name="options">Writer options, or <see langword="null"/> for the defaults (CRLF, padded to a block of 10 lines).</param>
+    /// <returns>The NACHA text.</returns>
+    /// <exception cref="NachaWriteException">A field cannot be written in NACHA format.</exception>
+    public string ToNachaString(NachaWriterOptions? options = null) =>
+        new NachaFileWriter(options).Write(this);
+
+    /// <summary>
+    /// Returns a copy of the file whose batch and file control records are recomputed from the entries: counts, entry
+    /// hashes, debit and credit totals and the block count. The service class code, company ID, ODFI and batch number of
+    /// each batch control come from its batch header, and the message authentication code is kept. Nothing else changes.
+    /// The new control records have no <see cref="NachaRecord.RawLine"/>, and <see cref="FillerLineCount"/> is <see langword="null"/>.
+    /// </summary>
+    /// <returns>The file with computed control records.</returns>
+    public NachaFile WithComputedControls() => ControlCalculator.WithComputedControls(this);
 }

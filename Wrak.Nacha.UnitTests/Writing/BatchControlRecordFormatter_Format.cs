@@ -38,6 +38,19 @@ public class BatchControlRecordFormatter_Format
     }
 
     [Fact]
+    public void ThrowsForServiceClassCode280()
+    {
+        var good = PpdCredits().Batches[0].Control;
+        var control = new BatchControlRecord(ServiceClassCode.AutomatedAccountingAdvice, good.EntryAddendaCount, good.EntryHash, good.TotalDebitAmount, good.TotalCreditAmount, good.CompanyIdentification, good.MessageAuthenticationCode, good.OriginatingDfiIdentification, good.BatchNumber);
+
+        var ex = Assert.Throws<NachaWriteException>(() => new BatchControlRecordFormatter().Format(control, 6));
+
+        Assert.Equal(6, ex.LineNumber);
+        Assert.Equal("Service Class Code", ex.FieldName);
+        Assert.Contains("280", ex.Message);
+    }
+
+    [Fact]
     public void ThrowsWithTheLineAndFieldForABadValue()
     {
         var good = PpdCredits().Batches[0].Control;

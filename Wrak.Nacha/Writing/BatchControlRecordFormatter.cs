@@ -8,6 +8,11 @@ internal sealed class BatchControlRecordFormatter : IRecordFormatter<BatchContro
     public FieldWriter Write(BatchControlRecord record, int lineNumber)
     {
         var w = new FieldWriter('8', lineNumber);
+        if (record.ServiceClassCode == ServiceClassCode.AutomatedAccountingAdvice)
+        {
+            throw w.Reject(BatchControlLayout.ServiceClassCode, "ADV batches (service class code 280) are not supported.");
+        }
+
         w.Numeric(BatchControlLayout.ServiceClassCode, (int)record.ServiceClassCode);
         w.Numeric(BatchControlLayout.EntryAddendaCount, record.EntryAddendaCount);
         w.Numeric(BatchControlLayout.EntryHash, record.EntryHash);

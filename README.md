@@ -4,11 +4,11 @@
 
 # Wrak.Nacha
 
-A zero-dependency .NET library that parses [NACHA](https://www.nacha.org/) (ACH) flat files into an immutable object model, and optionally checks them against Nacha's business rules.
+A zero-dependency .NET library that parses [NACHA](https://www.nacha.org/) (ACH) flat files into an immutable object model, writes them back out, and optionally checks them against Nacha's business rules.
 
 - Targets `netstandard2.0`: .NET Framework 4.6.1+ and every .NET Core / .NET 5+ runtime.
 - No package dependencies.
-- Reads every record type (file header, batch header, entry detail, addenda 05 / 98 / 99, batch control, file control). IAT is not supported.
+- Reads and writes every record type (file header, batch header, entry detail, addenda 05 / 98 / 99, batch control, file control). IAT is not supported.
 
 # Getting Started
 
@@ -114,6 +114,40 @@ Values are typed: text is trimmed (empty fields are `""`, never `null`), amounts
 
 The authoritative specification is the *Nacha Operating Rules & Guidelines* (Appendix Three, file format). The free [Nacha ACH Developer Guide](https://achdevguide.nacha.org/ach-file-details) describes the same layouts.
 
+# Writing
+
+```csharp
+using Wrak.Nacha.Writing;
+
+string text = file.ToNachaString();                       // CRLF line endings, padded to a block of 10 lines
+file.WriteTo(textWriter);                                 // or WriteTo(stream): ASCII bytes, no BOM, the stream stays open
+string lf = file.ToNachaString(new NachaWriterOptions { LineEnding = NachaLineEnding.Lf, PadToBlock = false });
+```
+
+`NachaWriterOptions.LineEnding` is `CrLf` (the default), `Lf` or `None` (the records run together as one stream of 94-character records). `PadToBlock` (default `true`) adds filler lines of 94 nines until the line count is a multiple of 10. `NachaFileWriter` does the same work for code that prefers an object.
+
+The writer checks **format only**, the same way `Parse` does. It writes the control records exactly as your model holds them, so a file whose totals are wrong is written wrong; it never changes a value. To get correct controls, ask for them:
+
+```csharp
+NachaFile ready = file.WithComputedControls();            // a copy with recomputed batch and file control records
+string text = ready.ToNachaString();
+```
+
+`WithComputedControls` recomputes each batch control's entry/addenda count, entry hash and debit and credit totals, and the file control's batch count, entry/addenda count, entry hash, totals and block count. The batch control's service class code, company ID, ODFI and batch number are copied from its batch header, and its message authentication code is kept. Nothing else changes: batch numbers, trace numbers and addenda indicators are yours to set. `NachaFileValidator` then has nothing to report about the controls.
+
+A value the format cannot hold throws `NachaWriteException` (a `NachaException`) naming the output line, record type, field and 1-based position, and never the value. Nothing is truncated or cleaned up:
+
+- text must be printable ASCII (0x20-0x7E) and fit its field, so a CR, LF or tab can never inject a record;
+- DFI identifications, trace numbers and similar digit strings must be exactly as long as the field and all digits;
+- numbers must be 0 or more and fit the field, amounts must also be whole cents, dates must fall in 2000-2099 and have no time of day, and times must be whole minutes;
+- IAT, service class 280 and addenda other than 05 / 98 / 99 are not supported, as when reading; a CTX entry needs its number of addenda records and every other entry must not have one.
+
+The writer formats every line before it writes anything, so a failure leaves no partial output. It writes from the typed values and ignores `RawLine`, `LineNumber` and `FillerLineCount`: a parsed file is normalized, not preserved. Any file that `Parse` accepts and that is already in canonical form (one record per line, a multiple of 10 lines, nothing but filler after the file control) comes back byte for byte with `LineEnding.Lf`.
+
+# Locating records
+
+Every parsed record keeps its 1-based `LineNumber` and its `RawLine`, and the validator and the parser report errors by line number, so you can map any error back to the text. A record built in code has `null` for both; `NachaWriteException.LineNumber` is the line the record would take in the output.
+
 # Not yet included
 
-There is no writer in this version. The library is laid out so one can be added without breaking the public API: field positions live in one place (`Layouts`), records hold typed values rather than padded text, and `Parsing` depends on the model, never the other way round.
+A builder for assembling a file in code, and a writer for IAT, ADV batches or addenda 10-18. The library is laid out so these can be added without breaking the public API: field positions live in one place (`Layouts`), records hold typed values rather than padded text, and `Parsing` and `Writing` depend on the model, never the other way round.

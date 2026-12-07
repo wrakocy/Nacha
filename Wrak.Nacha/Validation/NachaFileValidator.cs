@@ -14,7 +14,6 @@ namespace Wrak.Nacha.Validation;
 /// </summary>
 public sealed class NachaFileValidator
 {
-    private const long HashModulus = 10_000_000_000;
     private const int MaxCtxAddenda = 9999;
 
     private static readonly ConcurrentDictionary<Type, PropertyInfo[]> TextProperties = new();
@@ -32,11 +31,7 @@ public sealed class NachaFileValidator
         var errors = new List<NachaValidationError>();
         CheckCharacters(file.Header, errors);
 
-        var recordCount = 2;
-        var entryAddendaCount = 0;
-        long hash = 0;
-        decimal debits = 0;
-        decimal credits = 0;
+        var batchTotals = new List<ControlCalculator.BatchTotals>(file.Batches.Count);
         BatchHeaderRecord? previousHeader = null;
 
         foreach (var batch in file.Batches)
@@ -51,77 +46,68 @@ public sealed class NachaFileValidator
 
             previousHeader = batch.Header;
 
-            var totals = ValidateBatch(batch, errors);
-            recordCount += 2 + totals.RecordCount;
-            entryAddendaCount += totals.RecordCount;
-            hash = (hash + totals.Hash) % HashModulus;
-            debits += totals.Debits;
-            credits += totals.Credits;
+            batchTotals.Add(ValidateBatch(batch, errors));
         }
 
         CheckCharacters(file.Control, errors);
 
         var control = file.Control;
+        var totals = ControlCalculator.ForFile(batchTotals);
 
-        if (control.BatchCount != file.Batches.Count)
+        if (control.BatchCount != totals.BatchCount)
         {
-            errors.Add(Mismatch(NachaValidationCode.FileBatchCountMismatch, "File batch count", control.BatchCount, file.Batches.Count, control));
+            errors.Add(Mismatch(NachaValidationCode.FileBatchCountMismatch, "File batch count", control.BatchCount, totals.BatchCount, control));
         }
 
-        if (control.EntryAddendaCount != entryAddendaCount)
+        if (control.EntryAddendaCount != totals.EntryAddendaCount)
         {
-            errors.Add(Mismatch(NachaValidationCode.FileEntryAddendaCountMismatch, "File entry/addenda count", control.EntryAddendaCount, entryAddendaCount, control));
+            errors.Add(Mismatch(NachaValidationCode.FileEntryAddendaCountMismatch, "File entry/addenda count", control.EntryAddendaCount, totals.EntryAddendaCount, control));
         }
 
-        if (control.EntryHash != hash)
+        if (control.EntryHash != totals.Hash)
         {
-            errors.Add(Mismatch(NachaValidationCode.FileEntryHashMismatch, "File entry hash", control.EntryHash, hash, control));
+            errors.Add(Mismatch(NachaValidationCode.FileEntryHashMismatch, "File entry hash", control.EntryHash, totals.Hash, control));
         }
 
-        if (control.TotalDebitAmount != debits)
+        if (control.TotalDebitAmount != totals.Debits)
         {
-            errors.Add(Mismatch(NachaValidationCode.FileTotalDebitMismatch, "File total debit amount", control.TotalDebitAmount, debits, control));
+            errors.Add(Mismatch(NachaValidationCode.FileTotalDebitMismatch, "File total debit amount", control.TotalDebitAmount, totals.Debits, control));
         }
 
-        if (control.TotalCreditAmount != credits)
+        if (control.TotalCreditAmount != totals.Credits)
         {
-            errors.Add(Mismatch(NachaValidationCode.FileTotalCreditMismatch, "File total credit amount", control.TotalCreditAmount, credits, control));
+            errors.Add(Mismatch(NachaValidationCode.FileTotalCreditMismatch, "File total credit amount", control.TotalCreditAmount, totals.Credits, control));
         }
 
-        var blocks = (recordCount + 9) / 10;
-        if (control.BlockCount != blocks)
+        if (control.BlockCount != totals.BlockCount)
         {
-            errors.Add(Mismatch(NachaValidationCode.FileBlockCountMismatch, "File block count", control.BlockCount, blocks, control));
+            errors.Add(Mismatch(NachaValidationCode.FileBlockCountMismatch, "File block count", control.BlockCount, totals.BlockCount, control));
         }
 
-        if (file.FillerLineCount.HasValue && (recordCount + file.FillerLineCount.Value) % 10 != 0)
+        if (file.FillerLineCount.HasValue && (totals.RecordCount + file.FillerLineCount.Value) % 10 != 0)
         {
             errors.Add(new NachaValidationError(
                 NachaValidationCode.FillerLineCountInvalid,
-                $"{recordCount} records and {file.FillerLineCount.Value} filler lines is not a multiple of 10 lines.",
+                $"{totals.RecordCount} records and {file.FillerLineCount.Value} filler lines is not a multiple of 10 lines.",
                 control.LineNumber));
         }
 
         return new ReadOnlyCollection<NachaValidationError>(errors);
     }
 
-    private static BatchTotals ValidateBatch(Batch batch, List<NachaValidationError> errors)
+    private static ControlCalculator.BatchTotals ValidateBatch(Batch batch, List<NachaValidationError> errors)
     {
         var header = batch.Header;
         var control = batch.Control;
         CheckCharacters(header, errors);
 
-        var recordCount = 0;
-        long hash = 0;
-        decimal debits = 0;
-        decimal credits = 0;
+        var totals = ControlCalculator.ForBatch(batch);
         long previousTrace = -1;
 
         foreach (var entry in batch.Entries)
         {
             var detail = entry.Detail;
             CheckCharacters(detail, errors);
-            recordCount += 1 + entry.Addenda.Count;
 
             if (!HasValidCheckDigit(detail))
             {
@@ -129,20 +115,6 @@ public sealed class NachaFileValidator
                     NachaValidationCode.InvalidRoutingNumber,
                     $"Routing number {detail.RoutingNumber} has an invalid check digit.",
                     detail));
-            }
-
-            if (long.TryParse(detail.ReceivingDfiIdentification, NumberStyles.None, CultureInfo.InvariantCulture, out var rdfi))
-            {
-                hash = (hash + rdfi) % HashModulus;
-            }
-
-            if (detail.IsDebit)
-            {
-                debits += detail.Amount;
-            }
-            else if (detail.IsCredit)
-            {
-                credits += detail.Amount;
             }
 
             if (header.ServiceClassCode == ServiceClassCode.CreditsOnly && detail.IsDebit)
@@ -203,27 +175,27 @@ public sealed class NachaFileValidator
             errors.Add(Mismatch(NachaValidationCode.BatchNumberMismatch, "Batch control batch number", control.BatchNumber, header.BatchNumber, control));
         }
 
-        if (control.EntryAddendaCount != recordCount)
+        if (control.EntryAddendaCount != totals.RecordCount)
         {
-            errors.Add(Mismatch(NachaValidationCode.BatchEntryAddendaCountMismatch, "Batch entry/addenda count", control.EntryAddendaCount, recordCount, control));
+            errors.Add(Mismatch(NachaValidationCode.BatchEntryAddendaCountMismatch, "Batch entry/addenda count", control.EntryAddendaCount, totals.RecordCount, control));
         }
 
-        if (control.EntryHash != hash)
+        if (control.EntryHash != totals.Hash)
         {
-            errors.Add(Mismatch(NachaValidationCode.BatchEntryHashMismatch, "Batch entry hash", control.EntryHash, hash, control));
+            errors.Add(Mismatch(NachaValidationCode.BatchEntryHashMismatch, "Batch entry hash", control.EntryHash, totals.Hash, control));
         }
 
-        if (control.TotalDebitAmount != debits)
+        if (control.TotalDebitAmount != totals.Debits)
         {
-            errors.Add(Mismatch(NachaValidationCode.BatchTotalDebitMismatch, "Batch total debit amount", control.TotalDebitAmount, debits, control));
+            errors.Add(Mismatch(NachaValidationCode.BatchTotalDebitMismatch, "Batch total debit amount", control.TotalDebitAmount, totals.Debits, control));
         }
 
-        if (control.TotalCreditAmount != credits)
+        if (control.TotalCreditAmount != totals.Credits)
         {
-            errors.Add(Mismatch(NachaValidationCode.BatchTotalCreditMismatch, "Batch total credit amount", control.TotalCreditAmount, credits, control));
+            errors.Add(Mismatch(NachaValidationCode.BatchTotalCreditMismatch, "Batch total credit amount", control.TotalCreditAmount, totals.Credits, control));
         }
 
-        return new BatchTotals(recordCount, hash, debits, credits);
+        return totals;
     }
 
     private static void ValidateAddenda(BatchHeaderRecord header, Entry entry, List<NachaValidationError> errors)
@@ -342,23 +314,4 @@ public sealed class NachaFileValidator
 
     private static NachaValidationError Mismatch<T>(NachaValidationCode code, string what, T declared, T actual, NachaRecord record) =>
         new(code, $"{what} is {declared} but the records give {actual}.", record.LineNumber);
-
-    private readonly struct BatchTotals
-    {
-        public BatchTotals(int recordCount, long hash, decimal debits, decimal credits)
-        {
-            RecordCount = recordCount;
-            Hash = hash;
-            Debits = debits;
-            Credits = credits;
-        }
-
-        public int RecordCount { get; }
-
-        public long Hash { get; }
-
-        public decimal Debits { get; }
-
-        public decimal Credits { get; }
-    }
 }
