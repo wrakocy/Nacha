@@ -19,6 +19,7 @@ CI is GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)
 - `Layouts/`: **every** field position is defined here once, as an internal `FieldDefinition`. Parsers and formatters never hard-code `(start, length)`.
 - `Parsing/`: `FieldReader` (typed reads that throw `NachaParseException` with line, field and position), one `*RecordParser` per record type, `NachaFileReader` (line splitting + record-order state machine).
 - `Writing/`: `FieldWriter` (typed writes into a 94-character buffer that throw `NachaWriteException` with line, field and position, never the value), one `*RecordFormatter` per record type, `NachaFileWriter` (formats every line before writing anything). Format checks only: the writer never computes or corrects control records, it writes them as the model holds them; `WithComputedControls` is how a caller recomputes them.
+- `Building/`: `NachaFileBuilder` → `BatchBuilder` → `EntryBuilder`, a fluent way to assemble a `NachaFile` from originator-supplied values. It works out what follows from them (batch numbers, trace numbers, addenda indicator and sequence numbers, header constants) and finishes with `WithComputedControls`. It never reads the clock and checks no format or business rule beyond the argument checks it needs to derive values (a 9-character routing number, at most 9,999,999 entries); the writer and the validator check the rest on the result. It only calls the model, `Records/` and `NachaFile.WithComputedControls`.
 - `Validation/`: `NachaFileValidator` (opt-in business rules, returns every error, never throws for a broken rule), `RoutingNumber`.
 
 ## Guardrails
@@ -27,7 +28,7 @@ CI is GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)
 - **Never** narrow the library's `TargetFramework` (`netstandard2.0`) or the test project's `TargetFrameworks` (`net48;net11.0`: .NET Framework plus the newest .NET). `net48` tests need Windows, so CI runs on `windows-latest`.
 - **Always** bump `<Version>` in [Wrak.Nacha.csproj](Wrak.Nacha/Wrak.Nacha.csproj) for any public API change.
 - Parsing and writing are strict on **format only** (length, numeric/date syntax, record order). Business rules (check digits, hashes, totals, counts) belong in `NachaFileValidator`, never in a parser, formatter or `NachaFileWriter`. Real files break these rules and must still parse.
-- Nothing in `Records/`, `Layouts/` or `Validation/` may reference `Parsing` or `Writing`, and `Parsing` and `Writing` must never reference each other. Both depend on the model, never the reverse.
+- Nothing in `Records/`, `Layouts/` or `Validation/` may reference `Parsing` or `Writing`, and `Parsing` and `Writing` must never reference each other. Both depend on the model, never the reverse. `Building` references only the root and `Records/` (doc `cref`s to `Writing` and `Validation` are fine), and nothing references `Building`.
 - Test fixtures must stay fictional: no real company names, IDs or account numbers. Bank names and routing numbers are public.
 
 ## Tests
