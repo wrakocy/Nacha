@@ -9,6 +9,9 @@
   <Folder Name="/src/">
     <Project Path="Wrak.Nacha/Wrak.Nacha.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="Wrak.Nacha.Benchmarks/Wrak.Nacha.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="Wrak.Nacha.UnitTests/Wrak.Nacha.UnitTests.csproj" />
   </Folder>

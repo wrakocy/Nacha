@@ -10,6 +10,8 @@ dotnet test Wrak.Nacha.UnitTests/Wrak.Nacha.UnitTests.csproj
 dotnet format Wrak.Nacha.slnx --verify-no-changes
 ```
 
+Benchmarks (`Wrak.Nacha.Benchmarks`, BenchmarkDotNet, never run in CI): `dotnet run -c Release -f net48 --project Wrak.Nacha.Benchmarks -- --filter '*'`; add `--inprocess` with `-f net11.0`. Baselines are in [docs/benchmarks.md](docs/benchmarks.md).
+
 CI is GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)): restore, `dotnet format --verify-no-changes`, build, test. The library has `TreatWarningsAsErrors` and `GenerateDocumentationFile`, so every public member needs an XML doc comment. Only public API gets `///` comments: none on internal or private code, and none in tests.
 
 ## Architecture
