@@ -31,6 +31,13 @@ internal static class TestFiles
         CcdZeroDollarRemittance, PpdCreditsNoFiller, SameDayAch, ReturnDatesOfDeath, NocChangeCodes, LargeFile,
     };
 
+    public static readonly string[] ParseableFixtures =
+    {
+        PpdPrenotes, PpdCredits, PpdCreditsBadRouting, CcdDebitsLegacyHeader, CcdDebits, MultiBatch, CtxThreeAddenda,
+        Return, Noc, WebDebits, TelDebits, PpdPayrollMixed, PpdLedgerLoanCodes, CcdZeroDollarRemittance,
+        PpdCreditsNoFiller, SameDayAch, ReturnDatesOfDeath, NocChangeCodes, LargeFile,
+    };
+
     public static string Read(string name)
     {
         var assembly = typeof(TestFiles).Assembly;

@@ -162,6 +162,8 @@ internal sealed class FieldWriter
 
     public void Blank(FieldDefinition field) => Place(field, string.Empty, 0);
 
+    public NachaWriteException Reject(FieldDefinition field, string detail) => Fail(field, detail);
+
     private static bool IsPrintable(char c) => c >= ' ' && c <= '~';
 
     private static long MaxValue(FieldDefinition field)
