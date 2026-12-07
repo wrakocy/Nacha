@@ -9,16 +9,16 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Version>1.2.0</Version>
     <Authors>William Rakocy</Authors>
-    <Title>A zero-dependency NACHA (ACH) file parser and validator.</Title>
+    <Title>A zero-dependency NACHA (ACH) file parser, validator, writer and builder.</Title>
     <PackageId>Wrak.Nacha</PackageId>
     <Product>Wrak.Nacha</Product>
-    <Description>A zero-dependency class library that parses NACHA (ACH) flat files into an immutable object model and optionally validates them against Nacha business rules.</Description>
+    <Description>A zero-dependency class library that parses NACHA (ACH) flat files into an immutable object model, optionally validates them against Nacha business rules, and writes or builds them.</Description>
     <PackageProjectUrl>https://github.com/wrakocy/Nacha</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/wrakocy/Nacha</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>nacha;ach;parser;banking;payments;netstandard</PackageTags>
+    <PackageTags>nacha;ach;parser;validator;writer;builder;banking;payments;netstandard</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

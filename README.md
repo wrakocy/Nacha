@@ -10,6 +10,8 @@ A zero-dependency .NET library that parses [NACHA](https://www.nacha.org/) (ACH)
 - No package dependencies.
 - Reads and writes every record type (file header, batch header, entry detail, addenda 05 / 98 / 99, batch control, file control). IAT is not supported.
 
+> **Developed with AI tools, reviewed by people.** This library is written with the help of an AI coding assistant (Claude Code). The maintainer reviews every change before it is committed and approves every release, and each change also gets an automated code review and security review. The test suite and the review rules are in the repository.
+
 # Getting Started
 
 1. Install the NuGet package
@@ -166,7 +168,7 @@ A value the format cannot hold throws `NachaWriteException` (a `NachaException`)
 - numbers must be 0 or more and fit the field, amounts must also be whole cents, dates must fall in 2000-2099 and have no time of day, and times must be whole minutes;
 - IAT, service class 280 and addenda other than 05 / 98 / 99 are not supported, as when reading; a CTX entry needs its number of addenda records and every other entry must not have one.
 
-The writer formats every line before it writes anything, so a failure leaves no partial output. It writes from the typed values and ignores `RawLine`, `LineNumber` and `FillerLineCount`: a parsed file is normalized, not preserved. Any file that `Parse` accepts and that is already in canonical form (one record per line, a multiple of 10 lines, nothing but filler after the file control) comes back byte for byte with `LineEnding.Lf`.
+The writer formats every line before it writes anything, so a failure leaves no partial output. It writes from the typed values and ignores `RawLine`, `LineNumber` and `FillerLineCount`: a parsed file is normalized, not preserved. Any file that `Parse` accepts and that is already in canonical form (one record per line, a multiple of 10 lines, nothing but filler after the file control) comes back byte for byte with `LineEnding.Lf`, with these exceptions: the writer is stricter than the reader about the Format Code and the Originator Status Code (they must be digits) and about text outside printable ASCII, so a file that has such a value throws `NachaWriteException` when written; text fields are trimmed when read, so a value with leading spaces comes back left-justified; reserved fields are written blank whatever the file held; and a 9-character Immediate Destination or Immediate Origin is written right-justified behind a space.
 
 # Locating records
 
