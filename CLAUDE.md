@@ -1,6 +1,6 @@
 # Wrak.Nacha
 
-A zero-dependency .NET library that parses NACHA (ACH) files into an immutable model and optionally validates them against Nacha business rules. Targets `netstandard2.0`. Published to NuGet as `Wrak.Nacha`. IAT is out of scope; a writer is planned but not built.
+A zero-dependency .NET library that parses NACHA (ACH) files into an immutable model and optionally validates them against Nacha business rules. Targets `netstandard2.0`. Published to NuGet as `Wrak.Nacha`. IAT is out of scope. ACH files can be both parsed and written.
 
 ## Build & test
 
@@ -14,10 +14,11 @@ CI is GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)
 
 ## Architecture
 
-- `Wrak.Nacha` (root): `NachaFile` → `Batch` → `Entry`, `NachaException`. `NachaFile.Parse` is the only root member that touches `Parsing`.
+- `Wrak.Nacha` (root): `NachaFile` → `Batch` → `Entry`, `NachaException`. `NachaFile.Parse` is the only root member that touches `Parsing`; `NachaFile.WriteTo` and `ToNachaString` are the only ones that touch `Writing`. `ControlCalculator` (internal, no `Parsing` or `Writing` reference) computes control totals for both `NachaFile.WithComputedControls` and the validator.
 - `Records/`: one immutable class per record type with a public constructor (null-checks only), plus `TransactionCode`, `StandardEntryClass`, `ServiceClassCode`. `RawLine` / `LineNumber` are nullable: `null` for records built in code.
-- `Layouts/`: **every** field position is defined here once, as an internal `FieldDefinition`. Parsers never hard-code `(start, length)`; a future writer reuses the same definitions.
+- `Layouts/`: **every** field position is defined here once, as an internal `FieldDefinition`. Parsers and formatters never hard-code `(start, length)`.
 - `Parsing/`: `FieldReader` (typed reads that throw `NachaParseException` with line, field and position), one `*RecordParser` per record type, `NachaFileReader` (line splitting + record-order state machine).
+- `Writing/`: `FieldWriter` (typed writes into a 94-character buffer that throw `NachaWriteException` with line, field and position, never the value), one `*RecordFormatter` per record type, `NachaFileWriter` (formats every line before writing anything). Format checks only: the writer never computes or corrects control records, it writes them as the model holds them; `WithComputedControls` is how a caller recomputes them.
 - `Validation/`: `NachaFileValidator` (opt-in business rules, returns every error, never throws for a broken rule), `RoutingNumber`.
 
 ## Guardrails
@@ -25,8 +26,8 @@ CI is GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)
 - **Never** add a package dependency to `Wrak.Nacha`; it must stay zero-dependency (no `System.Memory`, so no `Span<T>`; use `Substring`). Test-only packages go in `Wrak.Nacha.UnitTests`.
 - **Never** narrow the library's `TargetFramework` (`netstandard2.0`) or the test project's `TargetFrameworks` (`net48;net11.0`: .NET Framework plus the newest .NET). `net48` tests need Windows, so CI runs on `windows-latest`.
 - **Always** bump `<Version>` in [Wrak.Nacha.csproj](Wrak.Nacha/Wrak.Nacha.csproj) for any public API change.
-- Parsing is strict on **format only** (length, numeric/date syntax, record order). Business rules (check digits, hashes, totals, counts) belong in `NachaFileValidator`, never in a parser. Real files break these rules and must still parse.
-- Nothing in `Records/`, `Layouts/` or `Validation/` may reference `Parsing`. Parsing depends on the model, never the reverse.
+- Parsing and writing are strict on **format only** (length, numeric/date syntax, record order). Business rules (check digits, hashes, totals, counts) belong in `NachaFileValidator`, never in a parser, formatter or `NachaFileWriter`. Real files break these rules and must still parse.
+- Nothing in `Records/`, `Layouts/` or `Validation/` may reference `Parsing` or `Writing`, and `Parsing` and `Writing` must never reference each other. Both depend on the model, never the reverse.
 - Test fixtures must stay fictional: no real company names, IDs or account numbers. Bank names and routing numbers are public.
 
 ## Tests
