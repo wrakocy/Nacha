@@ -482,6 +482,129 @@ public class NachaFileReader_Read
         Assert.Equal(43427171, reader.Read(TestFiles.Join(lines)).Control.EntryHash);
     }
 
+    // --- through a TextReader
+
+    private static NachaFile ReadChunked(string content, int chunkSize, NachaReaderOptions? options = null)
+    {
+        using var reader = new ChunkedTextReader(content, chunkSize);
+        return new NachaFileReader(options).Read(reader);
+    }
+
+    public static IEnumerable<object[]> ChunkSizesAndEndings()
+    {
+        foreach (var chunkSize in new[] { 1, 2, 3, 93, 94, 95, 96, 4096, 100_000 })
+        {
+            foreach (var ending in new[] { "\r\n", "\n", "\r" })
+            {
+                yield return new object[] { chunkSize, ending };
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(ChunkSizesAndEndings))]
+    public void ParsesTheSameFileInAnyChunkSize(int chunkSize, string ending)
+    {
+        var content = TestFiles.Join(TestFiles.Lines(TestFiles.MultiBatch), ending);
+
+        var file = ReadChunked(content, chunkSize);
+
+        Assert.Equal(TestFiles.RecordLines(TestFiles.MultiBatch), TestFiles.RawLines(file));
+        Assert.Equal(new NachaFileReader().Read(content).FillerLineCount, file.FillerLineCount);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(94)]
+    [InlineData(100_000)]
+    public void ParsesAMixOfLineEndingsFromATextReader(int chunkSize)
+    {
+        var lines = TestFiles.RecordLines(TestFiles.CcdDebits);
+        var breaks = new[] { "\r\n", "\n", "\r", "\n", "\r\n", "\r" };
+        var content = string.Concat(lines.Take(6).Select((line, i) => line + breaks[i])) + lines[6];
+
+        Assert.Equal(lines, TestFiles.RawLines(ReadChunked(content, chunkSize)));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(94)]
+    [InlineData(100_000)]
+    public void ParsesTheSameFileWithoutATrailingNewlineFromATextReader(int chunkSize)
+    {
+        var content = string.Join("\n", TestFiles.Lines(TestFiles.PpdCredits));
+
+        Assert.Equal(TestFiles.RecordLines(TestFiles.PpdCredits), TestFiles.RawLines(ReadChunked(content, chunkSize)));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(94)]
+    [InlineData(95)]
+    [InlineData(100_000)]
+    public void ParsesTheSameFileAsAFixedWidthStreamFromATextReader(int chunkSize)
+    {
+        var content = string.Concat(TestFiles.Lines(TestFiles.PpdCredits));
+
+        var file = ReadChunked(content, chunkSize);
+
+        Assert.Equal(TestFiles.RecordLines(TestFiles.PpdCredits), TestFiles.RawLines(file));
+        Assert.Equal(new NachaFileReader().Read(content).FillerLineCount, file.FillerLineCount);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(94)]
+    public void ThrowsOnAFixedWidthStreamThatIsNotAMultipleOf94FromATextReader(int chunkSize)
+    {
+        var content = string.Concat(TestFiles.Lines(TestFiles.PpdCredits)) + "9";
+
+        var fromString = Assert.Throws<NachaParseException>(() => new NachaFileReader().Read(content));
+        var fromReader = Assert.Throws<NachaParseException>(() => ReadChunked(content, chunkSize));
+
+        Assert.Equal(fromString.Message, fromReader.Message);
+        Assert.Equal(fromString.LineNumber, fromReader.LineNumber);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(94)]
+    public void ThrowsOnABlankLineInTheMiddleFromATextReader(int chunkSize)
+    {
+        var lines = TestFiles.RecordLines(TestFiles.PpdCredits).ToList();
+        lines.Insert(2, string.Empty);
+        var content = string.Join("\r\n", lines);
+
+        var fromString = Assert.Throws<NachaParseException>(() => new NachaFileReader().Read(content));
+        var fromReader = Assert.Throws<NachaParseException>(() => ReadChunked(content, chunkSize));
+
+        Assert.Equal(fromString.Message, fromReader.Message);
+        Assert.Equal(fromString.LineNumber, fromReader.LineNumber);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(94)]
+    public void AllowShortRecordsPadsAShortLineFromATextReader(int chunkSize)
+    {
+        var lines = TestFiles.Lines(TestFiles.PpdCredits).ToList();
+        lines[0] = lines[0].TrimEnd();
+        var content = TestFiles.Join(lines);
+
+        var file = ReadChunked(content, chunkSize, new NachaReaderOptions { AllowShortRecords = true });
+
+        Assert.Equal(43427171, file.Control.EntryHash);
+    }
+
+    [Fact]
+    public void ThrowsOnEmptyContentFromATextReader()
+    {
+        var fromString = Fails(string.Empty);
+        var fromReader = Assert.Throws<NachaParseException>(() => ReadChunked(string.Empty, 4096));
+
+        Assert.Equal(fromString.Message, fromReader.Message);
+    }
+
     [Fact]
     public void ReadsFromATextReader()
     {

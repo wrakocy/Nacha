@@ -81,3 +81,32 @@ does the same work as `ParseString`.)
   garbage collection is a plausible cause. `ToNachaString` also had Gen1 and Gen2 collections yet grew roughly
   linearly, so this is a guess, not a profiled diagnosis.
 - No optimization is made on the strength of these numbers alone. Whether any is worth doing is a separate decision.
+
+## After the internal optimizations
+
+Two internal changes were made on the strength of the baseline above. Neither changes the public API or any result.
+
+- **`Validate`:** the character check now reads each text property through a cached typed getter
+  (`Delegate.CreateDelegate`) instead of `PropertyInfo.GetValue`.
+- **`Parse(TextReader)`:** lines are split straight from the reader, so the whole file is no longer built as one string
+  first. A file with no line breaks still goes through the string path, so fixed-width streams behave as before.
+
+Re-measured on the same machine, same settings (`Validate` and `ParseTextReader` only).
+
+| Benchmark | Runtime | 100k ms before | 100k ms after | 100k MiB before | 100k MiB after |
+|---|---|---:|---:|---:|---:|
+| Validate | .NET Framework 4.8 | 144.3 | 28.7 | 16.9 | 14.6 |
+| Validate | .NET 11.0 | 26.4 | 12.9 (median 10.1) | 10.7 | 8.4 |
+| ParseTextReader | .NET Framework 4.8 | 367.5 | 336.6 | 153.2 | 116.4 |
+| ParseTextReader | .NET 11.0 | 232.3 | 143.0 | 143.6 | 106.9 |
+
+- `Validate` on .NET Framework is about five times faster and now within about 2.2 times of .NET 11, down from 5.5
+  times. The .NET 11 figure varied a lot between runs (standard deviation over a third of the mean), but it is well
+  below the baseline.
+- `ParseTextReader` now allocates the same as `ParseString` (about 37 MiB less than before, 24 to 26%). Its time gain
+  is not established: in the same run `ParseString` took 132 ms and `ParseTextReader` 143 ms on .NET 11 (ratio 1.08,
+  against 1.10 in the baseline), and the baseline `ParseString` figure itself was 211 ms, so run-to-run noise is larger
+  than the difference. The saving is memory.
+- `Validate` improved at the smaller sizes too (ms, before to after): on .NET Framework 1.44 to 0.27 at 1k and 14.4 to
+  2.7 at 10k; on .NET 11 0.22 to 0.08 at 1k and 2.3 to 0.85 at 10k. The `ParseTextReader` 1k and 10k timings moved by
+  amounts within the noise, so only its allocation saving is claimed.

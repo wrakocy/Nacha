@@ -1,3 +1,4 @@
+using System.Text;
 using Wrak.Nacha.Layouts;
 using Wrak.Nacha.Records;
 
@@ -29,7 +30,7 @@ public sealed class NachaFileReader
             throw new ArgumentNullException(nameof(reader));
         }
 
-        return Read(reader.ReadToEnd());
+        return Read(SplitLines(reader));
     }
 
     /// <summary>Reads a whole file.</summary>
@@ -43,7 +44,11 @@ public sealed class NachaFileReader
             throw new ArgumentNullException(nameof(content));
         }
 
-        var lines = SplitLines(content);
+        return Read(SplitLines(content));
+    }
+
+    private NachaFile Read(List<string> lines)
+    {
         if (lines.Count == 0)
         {
             throw new NachaParseException("The content is empty; expected a File Header record.");
@@ -228,6 +233,68 @@ public sealed class NachaFileReader
         throw new NachaParseException(
             $"Expected {RecordLayout.RecordLength} characters but found {line.Length}.",
             lineNumber);
+    }
+
+    private static List<string> SplitLines(TextReader reader)
+    {
+        var lines = new List<string>();
+        var partial = new StringBuilder();
+        var buffer = new char[4096];
+        var sawBreak = false;
+        var afterCr = false;
+
+        int read;
+        while ((read = reader.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            var start = 0;
+            for (var i = 0; i < read; i++)
+            {
+                var c = buffer[i];
+                if (afterCr)
+                {
+                    afterCr = false;
+                    if (c == '\n')
+                    {
+                        start = i + 1;
+                        continue;
+                    }
+                }
+
+                if (c != '\r' && c != '\n')
+                {
+                    continue;
+                }
+
+                if (partial.Length == 0)
+                {
+                    lines.Add(new string(buffer, start, i - start));
+                }
+                else
+                {
+                    partial.Append(buffer, start, i - start);
+                    lines.Add(partial.ToString());
+                    partial.Clear();
+                }
+
+                sawBreak = true;
+                afterCr = c == '\r';
+                start = i + 1;
+            }
+
+            partial.Append(buffer, start, read - start);
+        }
+
+        if (!sawBreak)
+        {
+            return SplitLines(partial.ToString());
+        }
+
+        if (partial.Length > 0)
+        {
+            lines.Add(partial.ToString());
+        }
+
+        return lines;
     }
 
     private static List<string> SplitLines(string content)

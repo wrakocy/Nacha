@@ -392,6 +392,49 @@ public class NachaFileValidator_Validate
     }
 
     [Fact]
+    public void ANonAsciiCharacterInACharProperty()
+    {
+        var good = BuildFile();
+        var header = new FileHeaderRecord(1, "021000021", "011000015", new DateTime(2026, 12, 1), new TimeSpan(8, 30, 0), 'É', 94, 10, '1', "TEST DEST BANK", "TEST ORIGIN CO", string.Empty);
+        var file = new NachaFile(header, good.Batches, good.Control);
+
+        var error = Assert.Single(Validate(file));
+
+        Assert.Equal(InvalidCharacter, error.Code);
+        Assert.Contains("FileIdModifier", error.Message);
+        Assert.Contains("U+00C9", error.Message);
+    }
+
+    [Fact]
+    public void ChecksATextPropertyWithANonPublicGetterOnACustomAddendaRecord()
+    {
+        var good = BuildFile();
+        var entry = new Entry(good.Batches[0].Entries[0].Detail, new AddendaRecord[] { new CustomAddenda { Hidden = "É" } });
+        var batch = new Batch(good.Batches[0].Header, new[] { entry }, good.Batches[0].Control);
+        var file = new NachaFile(good.Header, new[] { batch }, good.Control);
+
+        var errors = Validate(file);
+
+        var error = Assert.Single(errors, e => e.Code == InvalidCharacter);
+        Assert.Contains("Hidden", error.Message);
+    }
+
+    private sealed class CustomAddenda : AddendaRecord
+    {
+        public CustomAddenda()
+            : base(PaymentTypeCode, null, null)
+        {
+        }
+
+        public string Hidden { private get; set; } = string.Empty;
+
+        public string WriteOnly
+        {
+            set => _ = value;
+        }
+    }
+
+    [Fact]
     public void ChecksTheRoutingNumberOfAFileBuiltInCode()
     {
         AssertExactly(BuildFile(checkDigit: '2'), InvalidRoutingNumber);

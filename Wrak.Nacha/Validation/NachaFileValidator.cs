@@ -16,7 +16,7 @@ public sealed class NachaFileValidator
 {
     private const int MaxCtxAddenda = 9999;
 
-    private static readonly ConcurrentDictionary<Type, PropertyInfo[]> TextProperties = new();
+    private static readonly ConcurrentDictionary<Type, TextGetter[]> TextProperties = new();
 
     /// <summary>Validates a file.</summary>
     /// <param name="file">The file to check.</param>
@@ -274,18 +274,17 @@ public sealed class NachaFileValidator
 
     private static void CheckCharacters(NachaRecord record, List<NachaValidationError> errors)
     {
-        var properties = TextProperties.GetOrAdd(record.GetType(), FindTextProperties);
-        foreach (var property in properties)
+        var getters = TextProperties.GetOrAdd(record.GetType(), FindTextProperties);
+        foreach (var getter in getters)
         {
-            var value = property.GetValue(record);
-            var text = value is char c ? c.ToString() : (string)value!;
+            var text = getter.Get(record);
             foreach (var ch in text)
             {
                 if (ch < ' ' || ch > '~')
                 {
                     errors.Add(Error(
                         NachaValidationCode.InvalidCharacter,
-                        $"{property.Name} contains {CharText.CodePoint(ch)}, which is outside the allowed ASCII range 0x20-0x7E.",
+                        $"{getter.Name} contains {CharText.CodePoint(ch)}, which is outside the allowed ASCII range 0x20-0x7E.",
                         record));
                     break;
                 }
@@ -293,20 +292,51 @@ public sealed class NachaFileValidator
         }
     }
 
-    private static PropertyInfo[] FindTextProperties(Type type)
+    private static TextGetter[] FindTextProperties(Type type)
     {
-        var result = new List<PropertyInfo>();
+        var result = new List<TextGetter>();
         foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
-            if (property.GetIndexParameters().Length == 0
+            if (property.GetMethod != null
+                && property.GetIndexParameters().Length == 0
                 && (property.PropertyType == typeof(string) || property.PropertyType == typeof(char))
                 && property.Name != nameof(NachaRecord.RawLine))
             {
-                result.Add(property);
+                var make = typeof(NachaFileValidator)
+                    .GetMethod(nameof(MakeGetter), BindingFlags.NonPublic | BindingFlags.Static)!
+                    .MakeGenericMethod(type);
+                result.Add((TextGetter)make.Invoke(null, new object[] { property })!);
             }
         }
 
         return result.ToArray();
+    }
+
+    private static TextGetter MakeGetter<TRecord>(PropertyInfo property)
+        where TRecord : NachaRecord
+    {
+        var method = property.GetMethod!;
+        if (property.PropertyType == typeof(string))
+        {
+            var get = (Func<TRecord, string>)Delegate.CreateDelegate(typeof(Func<TRecord, string>), method);
+            return new TextGetter(property.Name, record => get((TRecord)record));
+        }
+
+        var getChar = (Func<TRecord, char>)Delegate.CreateDelegate(typeof(Func<TRecord, char>), method);
+        return new TextGetter(property.Name, record => getChar((TRecord)record).ToString());
+    }
+
+    private sealed class TextGetter
+    {
+        public TextGetter(string name, Func<NachaRecord, string> get)
+        {
+            Name = name;
+            Get = get;
+        }
+
+        public string Name { get; }
+
+        public Func<NachaRecord, string> Get { get; }
     }
 
     private static NachaValidationError Error(NachaValidationCode code, string message, NachaRecord record) =>
