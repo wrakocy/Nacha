@@ -114,6 +114,30 @@ Values are typed: text is trimmed (empty fields are `""`, never `null`), amounts
 
 The authoritative specification is the *Nacha Operating Rules & Guidelines* (Appendix Three, file format). The free [Nacha ACH Developer Guide](https://achdevguide.nacha.org/ach-file-details) describes the same layouts.
 
+# Building a file
+
+`NachaFileBuilder` assembles a file from the values you supply and works out the rest:
+
+```csharp
+using Wrak.Nacha.Building;
+using Wrak.Nacha.Records;
+using Wrak.Nacha.Validation;
+
+var builder = new NachaFileBuilder("322271627", "CASCADE TRUST CO", "061000052", "PINEWOOD DENTAL", new DateTime(2026, 12, 3, 14, 32, 0));
+
+var batch = builder.AddBatch(ServiceClassCode.CreditsOnly, "PPD", "PINEWOOD DENTAL", "1840276395", "PAYROLL", new DateTime(2026, 12, 4), "06100005");
+batch.AddEntry(22, "322271627", "3310045512", 1250.00m, "MARISOL T DUARTE", "STAFF-07");
+batch.AddEntry(32, "091000019", "3310045598", 987.65m, "GRAHAM E OYELARAN", "STAFF-12").AddPaymentAddenda("BONUS");
+
+NachaFile file = builder.Build();                                  // repeatable; the builder is not changed
+IReadOnlyList<NachaValidationError> errors = new NachaFileValidator().Validate(file);
+string text = file.ToNachaString();
+```
+
+`Build()` numbers the batches 1, 2, ...; makes each trace number the batch's ODFI plus a 7-digit sequence that runs through the whole file; sets the addenda indicators, addenda sequence numbers and (for CTX) the number of addenda records; fills in the header constants (priority 01, record size 94, blocking factor 10, format code 1); and computes every control record. The file creation date and time (to the minute) come from the `DateTime` you pass in, because the library never reads the clock.
+
+The builder does **not** check formats or business rules, and it does not recompute check digits: a routing number is split into its 8-digit DFI identification and check digit exactly as given, so a typo is caught by the validator instead of being silently fixed. Format is checked when you write. It builds payment addenda (type 05) only; use the record constructors for 98 and 99. It throws `ArgumentException` if a routing number is not 9 characters, or if the file has more than 9,999,999 entries.
+
 # Writing
 
 ```csharp
@@ -150,4 +174,4 @@ Every parsed record keeps its 1-based `LineNumber` and its `RawLine`, and the va
 
 # Not yet included
 
-A builder for assembling a file in code, and a writer for IAT, ADV batches or addenda 10-18. The library is laid out so these can be added without breaking the public API: field positions live in one place (`Layouts`), records hold typed values rather than padded text, and `Parsing` and `Writing` depend on the model, never the other way round.
+A writer for IAT, ADV batches or addenda 10-18. The library is laid out so these can be added without breaking the public API: field positions live in one place (`Layouts`), records hold typed values rather than padded text, and `Parsing` and `Writing` depend on the model, never the other way round.
