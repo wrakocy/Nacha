@@ -18,7 +18,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/wrakocy/Nacha</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>nacha;ach;parser;validator;writer;builder;banking;payments;netstandard</PackageTags>
+    <PackageTags>nacha;ach;parser;validator;writer;builder;banking;payments;netstandard;choetl-nacha;nacha-parser;ach-file</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

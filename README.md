@@ -84,4 +84,5 @@ The builder numbers batches, sets trace numbers and addenda indicators, and comp
 ## Good to know
 
 - Supported: PPD, CCD, WEB, TEL, CTX, COR and the other common SEC codes, with addenda 05, 98 and 99. IAT, ADV and addenda 10-18 are not.
+- Coming from ChoETL.NACHA? See [migrating from ChoETL.NACHA](https://github.com/wrakocy/Nacha/blob/main/docs/migrating-from-choetl.md).
 - Performance numbers are in [docs/benchmarks.md](https://github.com/wrakocy/Nacha/blob/main/docs/benchmarks.md).
