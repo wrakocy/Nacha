@@ -1,5 +1,11 @@
 <Solution>
   <Folder Name="/.docs/">
+    <File Path=".docs/benchmarks.md" />
+    <File Path=".docs/migrating-from-choetl.md" />
+    <File Path=".docs/NachaLibraryPlan.md" />
+    <File Path=".docs/reading.md" />
+    <File Path=".docs/validation.md" />
+    <File Path=".docs/writing.md" />
     <File Path="README.md" />
   </Folder>
   <Folder Name="/.github/">
