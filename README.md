@@ -35,7 +35,7 @@ foreach (Entry entry in batch.Entries)
 
 The model is immutable: `NachaFile` → `Batch` → `Entry`. Parsing checks format only. A malformed file throws `NachaParseException` with the line (when there is one) and, where known, the field and position. Bad check digits and wrong totals still parse, because real files have them.
 
-[More on reading](https://github.com/wrakocy/Nacha/blob/main/docs/reading.md)
+[More on reading](https://github.com/wrakocy/Nacha/blob/main/.docs/reading.md)
 
 ## Validate it
 
@@ -50,7 +50,7 @@ foreach (NachaValidationError error in new NachaFileValidator().Validate(file))
 }
 ```
 
-[What gets checked](https://github.com/wrakocy/Nacha/blob/main/docs/validation.md)
+[What gets checked](https://github.com/wrakocy/Nacha/blob/main/.docs/validation.md)
 
 ## Write a file
 
@@ -79,10 +79,10 @@ string text = builder.Build().ToNachaString();
 
 The builder numbers batches, sets trace numbers and addenda indicators, and computes the control records.
 
-[More on writing and building](https://github.com/wrakocy/Nacha/blob/main/docs/writing.md)
+[More on writing and building](https://github.com/wrakocy/Nacha/blob/main/.docs/writing.md)
 
 ## Good to know
 
 - Supported: PPD, CCD, WEB, TEL, CTX, COR and the other common SEC codes, with addenda 05, 98 and 99. IAT, ADV and addenda 10-18 are not.
-- Coming from ChoETL.NACHA? See [migrating from ChoETL.NACHA](https://github.com/wrakocy/Nacha/blob/main/docs/migrating-from-choetl.md).
-- Performance numbers are in [docs/benchmarks.md](https://github.com/wrakocy/Nacha/blob/main/docs/benchmarks.md).
+- Coming from ChoETL.NACHA? See [migrating from ChoETL.NACHA](https://github.com/wrakocy/Nacha/blob/main/.docs/migrating-from-choetl.md).
+- Performance numbers are in [.docs/benchmarks.md](https://github.com/wrakocy/Nacha/blob/main/.docs/benchmarks.md).
