@@ -4,7 +4,7 @@
 
 # Wrak.Nacha
 
-A zero-dependency .NET library that parses [NACHA](https://www.nacha.org/) (ACH) flat files into an immutable object model, writes them back out, and optionally checks them against Nacha's business rules.
+A zero-dependency .NET library for parsing, writing, and validating Nacha (ACH) files, built around a strongly typed, immutable object model with optional business rule validation.
 
 - Targets `netstandard2.0`: .NET Framework 4.6.1+ and every .NET Core / .NET 5+ runtime.
 - No package dependencies.
