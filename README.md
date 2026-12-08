@@ -69,10 +69,29 @@ The writer checks format and writes your control records as they are. If you've 
 using Wrak.Nacha.Building;
 using Wrak.Nacha.Records;
 
-var builder = new NachaFileBuilder("322271627", "CASCADE TRUST CO", "061000052", "PINEWOOD DENTAL", DateTime.Now);
+var builder = new NachaFileBuilder(
+    immediateDestination: "322271627",
+    immediateDestinationName: "CASCADE TRUST CO",
+    immediateOrigin: "061000052",
+    immediateOriginName: "PINEWOOD DENTAL",
+    fileCreation: DateTime.Now);
 
-var batch = builder.AddBatch(ServiceClassCode.CreditsOnly, "PPD", "PINEWOOD DENTAL", "1840276395", "PAYROLL", new DateTime(2026, 12, 4), "06100005");
-batch.AddEntry(22, "322271627", "3310045512", 1250.00m, "MARISOL T DUARTE", "STAFF-07");
+var batch = builder.AddBatch(
+    serviceClassCode: ServiceClassCode.CreditsOnly,
+    standardEntryClassCode: "PPD",
+    companyName: "PINEWOOD DENTAL",
+    companyIdentification: "1840276395",
+    companyEntryDescription: "PAYROLL",
+    effectiveEntryDate: new DateTime(2026, 12, 4),
+    originatingDfiIdentification: "06100005");
+
+batch.AddEntry(
+    transactionCode: 22,
+    routingNumber: "322271627",
+    dfiAccountNumber: "3310045512",
+    amount: 1250.00m,
+    receiverName: "MARISOL T DUARTE",
+    identificationNumber: "STAFF-07");
 
 string text = builder.Build().ToNachaString();
 ```
