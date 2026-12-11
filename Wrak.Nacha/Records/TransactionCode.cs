@@ -7,6 +7,72 @@ namespace Wrak.Nacha.Records;
 /// </summary>
 public static class TransactionCode
 {
+    /// <summary>Checking account credit (22).</summary>
+    public const int CheckingCredit = 22;
+
+    /// <summary>Prenotification of a checking account credit (23).</summary>
+    public const int CheckingCreditPrenote = 23;
+
+    /// <summary>Zero-dollar checking account credit with remittance data (24, CCD and CTX).</summary>
+    public const int CheckingCreditZeroDollarRemittance = 24;
+
+    /// <summary>Checking account debit (27).</summary>
+    public const int CheckingDebit = 27;
+
+    /// <summary>Prenotification of a checking account debit (28).</summary>
+    public const int CheckingDebitPrenote = 28;
+
+    /// <summary>Zero-dollar checking account debit with remittance data (29, CCD and CTX).</summary>
+    public const int CheckingDebitZeroDollarRemittance = 29;
+
+    /// <summary>Savings account credit (32).</summary>
+    public const int SavingsCredit = 32;
+
+    /// <summary>Prenotification of a savings account credit (33).</summary>
+    public const int SavingsCreditPrenote = 33;
+
+    /// <summary>Zero-dollar savings account credit with remittance data (34, CCD and CTX).</summary>
+    public const int SavingsCreditZeroDollarRemittance = 34;
+
+    /// <summary>Savings account debit (37).</summary>
+    public const int SavingsDebit = 37;
+
+    /// <summary>Prenotification of a savings account debit (38).</summary>
+    public const int SavingsDebitPrenote = 38;
+
+    /// <summary>Zero-dollar savings account debit with remittance data (39, CCD and CTX).</summary>
+    public const int SavingsDebitZeroDollarRemittance = 39;
+
+    /// <summary>General ledger account credit (42).</summary>
+    public const int GeneralLedgerCredit = 42;
+
+    /// <summary>Prenotification of a general ledger account credit (43).</summary>
+    public const int GeneralLedgerCreditPrenote = 43;
+
+    /// <summary>Zero-dollar general ledger account credit with remittance data (44, CCD and CTX).</summary>
+    public const int GeneralLedgerCreditZeroDollarRemittance = 44;
+
+    /// <summary>General ledger account debit (47).</summary>
+    public const int GeneralLedgerDebit = 47;
+
+    /// <summary>Prenotification of a general ledger account debit (48).</summary>
+    public const int GeneralLedgerDebitPrenote = 48;
+
+    /// <summary>Zero-dollar general ledger account debit with remittance data (49, CCD and CTX).</summary>
+    public const int GeneralLedgerDebitZeroDollarRemittance = 49;
+
+    /// <summary>Loan account credit (52).</summary>
+    public const int LoanCredit = 52;
+
+    /// <summary>Prenotification of a loan account credit (53).</summary>
+    public const int LoanCreditPrenote = 53;
+
+    /// <summary>Zero-dollar loan account credit with remittance data (54, CCD and CTX).</summary>
+    public const int LoanCreditZeroDollarRemittance = 54;
+
+    /// <summary>Loan account debit (55), for reversals only.</summary>
+    public const int LoanDebitReversal = 55;
+
     /// <summary>Whether the code is in the Nacha transaction code table (ADV codes 81-88 are not).</summary>
     /// <param name="code">The transaction code.</param>
     /// <returns><see langword="true"/> for 21-24, 26-29, 31-34, 36-39, 41-44, 46-49 and 51-56.</returns>

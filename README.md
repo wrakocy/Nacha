@@ -66,37 +66,46 @@ The writer checks format and writes your control records as they are. If you've 
 ## Build a file from scratch
 
 ```csharp
+using Wrak.Nacha;
 using Wrak.Nacha.Building;
 using Wrak.Nacha.Records;
 
-var builder = new NachaFileBuilder(
-    immediateDestination: "322271627",
-    immediateDestinationName: "CASCADE TRUST CO",
-    immediateOrigin: "061000052",
-    immediateOriginName: "PINEWOOD DENTAL",
-    fileCreation: DateTime.Now);
+NachaFile file = new NachaFileBuilder(
+        immediateDestination: "322271627",
+        immediateDestinationName: "CASCADE TRUST CO",
+        immediateOrigin: "061000052",
+        immediateOriginName: "PINEWOOD DENTAL",
+        fileCreation: new DateTime(2026, 12, 3, 14, 32, 0))
+    .WithOriginatingDfiIdentification("06100005")
+    .WithBatch(
+        standardEntryClassCode: StandardEntryClass.Ppd,
+        companyName: "PINEWOOD DENTAL",
+        companyIdentification: "1840276395",
+        companyEntryDescription: "PAYROLL",
+        effectiveEntryDate: new DateTime(2026, 12, 4),
+        configure: batch => batch
+            .WithServiceClassCode(ServiceClassCode.CreditsOnly)
+            .WithEntry(
+                transactionCode: TransactionCode.CheckingCredit,
+                routingNumber: "322271627",
+                dfiAccountNumber: "3310045512",
+                amount: 1250.00m,
+                receiverName: "MARISOL T DUARTE",
+                identificationNumber: "STAFF-07")
+            .WithEntry(
+                transactionCode: TransactionCode.SavingsCredit,
+                routingNumber: "091000019",
+                dfiAccountNumber: "3310045598",
+                amount: 987.65m,
+                receiverName: "GRAHAM E OYELARAN",
+                identificationNumber: "STAFF-12",
+                configure: entry => entry.AddPaymentAddenda("BONUS")))
+    .Build();
 
-var batch = builder.AddBatch(
-    serviceClassCode: ServiceClassCode.CreditsOnly,
-    standardEntryClassCode: "PPD",
-    companyName: "PINEWOOD DENTAL",
-    companyIdentification: "1840276395",
-    companyEntryDescription: "PAYROLL",
-    effectiveEntryDate: new DateTime(2026, 12, 4),
-    originatingDfiIdentification: "06100005");
-
-batch.AddEntry(
-    transactionCode: 22,
-    routingNumber: "322271627",
-    dfiAccountNumber: "3310045512",
-    amount: 1250.00m,
-    receiverName: "MARISOL T DUARTE",
-    identificationNumber: "STAFF-07");
-
-string text = builder.Build().ToNachaString();
+string text = file.ToNachaString();
 ```
 
-The builder numbers batches, sets trace numbers and addenda indicators, and computes the control records.
+The builder numbers batches, sets trace numbers and addenda indicators, and computes the control records. It works out the service class code from the entries unless you state it. Stating it, as above, is what lets the validator flag a stray debit.
 
 [More on writing and building](https://github.com/wrakocy/Nacha/blob/main/.docs/writing.md)
 

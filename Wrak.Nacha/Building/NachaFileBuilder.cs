@@ -18,6 +18,7 @@ public sealed class NachaFileBuilder
     private readonly List<BatchBuilder> _batches = new();
     private char _fileIdModifier = 'A';
     private string _referenceCode = string.Empty;
+    private string? _originatingDfiIdentification;
 
     /// <summary>Initializes a new instance of the <see cref="NachaFileBuilder"/> class.</summary>
     /// <param name="immediateDestination">The receiving point's routing number or ID.</param>
@@ -52,14 +53,79 @@ public sealed class NachaFileBuilder
         return this;
     }
 
+    /// <summary>
+    /// Sets the originating DFI identification that every batch uses unless it sets its own. It is not worked out from
+    /// the file header, because the ODFI is not reliably the immediate origin or destination.
+    /// </summary>
+    /// <param name="originatingDfiIdentification">The first 8 digits of the ODFI's routing number; it starts every trace number.</param>
+    /// <returns>This builder.</returns>
+    public NachaFileBuilder WithOriginatingDfiIdentification(string originatingDfiIdentification)
+    {
+        _originatingDfiIdentification = originatingDfiIdentification ?? throw new ArgumentNullException(nameof(originatingDfiIdentification));
+        return this;
+    }
+
+    /// <summary>
+    /// Adds a batch that uses the file's originating DFI identification and a service class code worked out from its
+    /// entries when <see cref="Build"/> is called. Batches are numbered 1, 2, ... in the order they are added.
+    /// </summary>
+    /// <param name="standardEntryClassCode">The three-letter SEC code, such as <see cref="StandardEntryClass.Ppd"/>.</param>
+    /// <param name="companyName">The originator's name.</param>
+    /// <param name="companyIdentification">The originator's company ID.</param>
+    /// <param name="companyEntryDescription">The purpose of the entries, such as <c>PAYROLL</c>.</param>
+    /// <param name="effectiveEntryDate">The date the originator wants the entries to settle. The time of day is dropped, with no time-zone conversion.</param>
+    /// <returns>The builder for the new batch.</returns>
+    public BatchBuilder AddBatch(
+        string standardEntryClassCode,
+        string companyName,
+        string companyIdentification,
+        string companyEntryDescription,
+        DateTime effectiveEntryDate)
+    {
+        var batch = new BatchBuilder(null, standardEntryClassCode, companyName, companyIdentification, companyEntryDescription, effectiveEntryDate, null);
+        _batches.Add(batch);
+        return batch;
+    }
+
+    /// <summary>
+    /// Adds a batch and configures it in one step. <paramref name="configure"/> runs before the batch is added, so an
+    /// exception in it leaves this builder unchanged. Otherwise it is the same as
+    /// <see cref="AddBatch(string, string, string, string, DateTime)"/>.
+    /// </summary>
+    /// <param name="standardEntryClassCode">The three-letter SEC code, such as <see cref="StandardEntryClass.Ppd"/>.</param>
+    /// <param name="companyName">The originator's name.</param>
+    /// <param name="companyIdentification">The originator's company ID.</param>
+    /// <param name="companyEntryDescription">The purpose of the entries, such as <c>PAYROLL</c>.</param>
+    /// <param name="effectiveEntryDate">The date the originator wants the entries to settle. The time of day is dropped, with no time-zone conversion.</param>
+    /// <param name="configure">Sets the batch's options and adds its entries.</param>
+    /// <returns>This builder.</returns>
+    public NachaFileBuilder WithBatch(
+        string standardEntryClassCode,
+        string companyName,
+        string companyIdentification,
+        string companyEntryDescription,
+        DateTime effectiveEntryDate,
+        Action<BatchBuilder> configure)
+    {
+        if (configure == null)
+        {
+            throw new ArgumentNullException(nameof(configure));
+        }
+
+        var batch = new BatchBuilder(null, standardEntryClassCode, companyName, companyIdentification, companyEntryDescription, effectiveEntryDate, null);
+        configure(batch);
+        _batches.Add(batch);
+        return this;
+    }
+
     /// <summary>Adds a batch. Batches are numbered 1, 2, ... in the order they are added.</summary>
     /// <param name="serviceClassCode">The service class code.</param>
     /// <param name="standardEntryClassCode">The three-letter SEC code, such as <c>PPD</c>.</param>
     /// <param name="companyName">The originator's name.</param>
     /// <param name="companyIdentification">The originator's company ID.</param>
     /// <param name="companyEntryDescription">The purpose of the entries, such as <c>PAYROLL</c>.</param>
-    /// <param name="effectiveEntryDate">The date the originator wants the entries to settle.</param>
-    /// <param name="originatingDfiIdentification">The first 8 digits of the ODFI's routing number; it starts every trace number in the batch.</param>
+    /// <param name="effectiveEntryDate">The date the originator wants the entries to settle. The time of day is dropped, with no time-zone conversion.</param>
+    /// <param name="originatingDfiIdentification">The first 8 digits of the ODFI's routing number; it starts every trace number in the batch and beats the file's default.</param>
     /// <returns>The builder for the new batch.</returns>
     public BatchBuilder AddBatch(
         ServiceClassCode serviceClassCode,
@@ -70,6 +136,11 @@ public sealed class NachaFileBuilder
         DateTime effectiveEntryDate,
         string originatingDfiIdentification)
     {
+        if (originatingDfiIdentification == null)
+        {
+            throw new ArgumentNullException(nameof(originatingDfiIdentification));
+        }
+
         var batch = new BatchBuilder(serviceClassCode, standardEntryClassCode, companyName, companyIdentification, companyEntryDescription, effectiveEntryDate, originatingDfiIdentification);
         _batches.Add(batch);
         return batch;
@@ -78,6 +149,7 @@ public sealed class NachaFileBuilder
     /// <summary>Builds the file. It can be called again, and it does not change the builder.</summary>
     /// <returns>A file with every control record computed.</returns>
     /// <exception cref="ArgumentException">The file has more entries than a 7-digit trace sequence can number.</exception>
+    /// <exception cref="InvalidOperationException">A batch has no originating DFI identification, from itself or from <see cref="WithOriginatingDfiIdentification"/>.</exception>
     public NachaFile Build()
     {
         var time = new TimeSpan(_fileCreation.Hour, _fileCreation.Minute, 0);
@@ -87,7 +159,7 @@ public sealed class NachaFileBuilder
         var sequence = 0;
         for (var i = 0; i < _batches.Count; i++)
         {
-            batches.Add(_batches[i].Build(i + 1, ref sequence));
+            batches.Add(_batches[i].Build(i + 1, ref sequence, _originatingDfiIdentification));
         }
 
         return new NachaFile(header, batches, new FileControlRecord(0, 0, 0, 0, 0m, 0m)).WithComputedControls();

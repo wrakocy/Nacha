@@ -1,5 +1,4 @@
 using Wrak.Nacha.Building;
-using Wrak.Nacha.Records;
 
 namespace Wrak.Nacha.UnitTests.Building;
 
@@ -22,18 +21,5 @@ public class NachaFileBuilder_Constructor
         var builder = new NachaFileBuilder("A", "B", "C", "D", Now);
 
         Assert.Throws<ArgumentNullException>(() => builder.WithReferenceCode(null!));
-    }
-
-    [Fact]
-    public void AddBatchThrowsOnNullArguments()
-    {
-        var builder = new NachaFileBuilder("A", "B", "C", "D", Now);
-        var code = ServiceClassCode.MixedDebitsAndCredits;
-
-        Assert.Throws<ArgumentNullException>(() => builder.AddBatch(code, null!, "N", "I", "D", Now, "O"));
-        Assert.Throws<ArgumentNullException>(() => builder.AddBatch(code, "PPD", null!, "I", "D", Now, "O"));
-        Assert.Throws<ArgumentNullException>(() => builder.AddBatch(code, "PPD", "N", null!, "D", Now, "O"));
-        Assert.Throws<ArgumentNullException>(() => builder.AddBatch(code, "PPD", "N", "I", null!, Now, "O"));
-        Assert.Throws<ArgumentNullException>(() => builder.AddBatch(code, "PPD", "N", "I", "D", Now, null!));
     }
 }

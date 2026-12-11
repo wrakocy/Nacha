@@ -36,6 +36,8 @@ public sealed class EntryBuilder
         _identificationNumber = identificationNumber ?? throw new ArgumentNullException(nameof(identificationNumber));
     }
 
+    internal int Code => _transactionCode;
+
     /// <summary>Sets the entry's discretionary data (the payment type code for WEB and TEL). The default is blank.</summary>
     /// <param name="data">The discretionary data.</param>
     /// <returns>This builder.</returns>

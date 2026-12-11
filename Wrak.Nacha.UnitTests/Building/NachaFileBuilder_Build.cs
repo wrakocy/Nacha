@@ -35,6 +35,83 @@ public class NachaFileBuilder_Build
 
     [Theory]
     [MemberData(nameof(Rebuildable))]
+    public void RebuildsTheFixtureByteForByteWithScopesAndOverrides(string fixture)
+    {
+        var text = TestFiles.Read(fixture);
+
+        var rebuilt = RebuildScoped(NachaFile.Parse(text));
+
+        Assert.Equal(text, rebuilt.ToNachaString(Lf));
+    }
+
+    [Theory]
+    [InlineData(new[] { 22, 32, 42, 52 }, ServiceClassCode.CreditsOnly)]
+    [InlineData(new[] { 27, 37, 47, 55 }, ServiceClassCode.DebitsOnly)]
+    [InlineData(new[] { 22, 27 }, ServiceClassCode.MixedDebitsAndCredits)]
+    [InlineData(new[] { 23, 33 }, ServiceClassCode.CreditsOnly)]
+    [InlineData(new[] { 28, 38 }, ServiceClassCode.DebitsOnly)]
+    [InlineData(new[] { 24, 34 }, ServiceClassCode.CreditsOnly)]
+    [InlineData(new[] { 29, 39 }, ServiceClassCode.DebitsOnly)]
+    [InlineData(new int[0], ServiceClassCode.MixedDebitsAndCredits)]
+    [InlineData(new[] { 25 }, ServiceClassCode.MixedDebitsAndCredits)]
+    [InlineData(new[] { 72, 99 }, ServiceClassCode.MixedDebitsAndCredits)]
+    [InlineData(new[] { 22, 25 }, ServiceClassCode.MixedDebitsAndCredits)]
+    [InlineData(new[] { 27, 25 }, ServiceClassCode.MixedDebitsAndCredits)]
+    public void DerivesTheServiceClassFromTheEntries(int[] codes, ServiceClassCode expected)
+    {
+        var builder = Builder().WithOriginatingDfiIdentification("06100005");
+        var batch = builder.AddBatch(StandardEntryClass.Ppd, "PINEWOOD DENTAL", "1840276395", "PAYROLL", new DateTime(2026, 12, 4));
+        foreach (var code in codes)
+        {
+            batch.AddEntry(code, "322271627", "111", 1m, "NAME");
+        }
+
+        var built = builder.Build().Batches[0];
+
+        Assert.Equal(expected, built.Header.ServiceClassCode);
+        Assert.Equal(expected, built.Control.ServiceClassCode);
+    }
+
+    [Fact]
+    public void DerivesTheServiceClassAgainAfterEntriesAreAddedFollowingABuild()
+    {
+        var builder = Builder().WithOriginatingDfiIdentification("06100005");
+        var batch = builder.AddBatch(StandardEntryClass.Ppd, "PINEWOOD DENTAL", "1840276395", "PAYROLL", new DateTime(2026, 12, 4));
+        batch.AddEntry(TransactionCode.CheckingCredit, "322271627", "111", 1m, "ONE");
+
+        Assert.Equal(ServiceClassCode.CreditsOnly, builder.Build().Batches[0].Header.ServiceClassCode);
+
+        batch.AddEntry(TransactionCode.CheckingDebit, "322271627", "222", 1m, "TWO");
+
+        Assert.Equal(ServiceClassCode.MixedDebitsAndCredits, builder.Build().Batches[0].Header.ServiceClassCode);
+    }
+
+    [Fact]
+    public void ThrowsNamingTheBatchWhenNoOriginatingDfiIdentificationIsSet()
+    {
+        var builder = Builder();
+        builder.AddBatch(StandardEntryClass.Ppd, "PINEWOOD DENTAL", "1840276395", "PAYROLL", new DateTime(2026, 12, 4)).WithOriginatingDfiIdentification("06100005");
+        builder.AddBatch(StandardEntryClass.Ppd, "PINEWOOD DENTAL", "1840276395", "PAYROLL", new DateTime(2026, 12, 4));
+
+        var ex = Assert.Throws<InvalidOperationException>(() => builder.Build());
+
+        Assert.Contains("Batch 2", ex.Message);
+        Assert.Contains("WithOriginatingDfiIdentification", ex.Message);
+    }
+
+    [Fact]
+    public void AcceptsAnOriginatingDfiIdentificationSetAfterTheBatchWasAdded()
+    {
+        var builder = Builder();
+        builder.AddBatch(StandardEntryClass.Ppd, "PINEWOOD DENTAL", "1840276395", "PAYROLL", new DateTime(2026, 12, 4));
+
+        builder.WithOriginatingDfiIdentification("06100005");
+
+        Assert.Equal("06100005", builder.Build().Batches[0].Header.OriginatingDfiIdentification);
+    }
+
+    [Theory]
+    [MemberData(nameof(Rebuildable))]
     public void BuildsFilesThatValidateLikeTheFixture(string fixture)
     {
         var rebuilt = Rebuild(NachaFile.Parse(TestFiles.Read(fixture)));
